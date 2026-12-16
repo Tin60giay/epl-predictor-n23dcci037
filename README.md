@@ -4,6 +4,8 @@ An interactive dashboard for our Introduction to Data Science project (team N23D
 
 ## Try the demo
 
+[Open the interactive dashboard](https://tin60giay.github.io/epl-predictor-n23dcci037/)
+
 Choose a model, filter by club or matchweek, then click a match square to see the predicted probabilities for a home win, draw or away win. Switch models to compare their predictions for the same fixture.
 
 For offline use, select **Code → Download ZIP**, extract the archive and open **index.html** in a browser. Keep **demo_data.js** and **pl_logo.svg** beside it. No installation or API key is needed.

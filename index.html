@@ -915,6 +915,7 @@
       </div>
       <div class="topbar-right">
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <a id="source-link" href="https://github.com/Tin60giay/epl-predictor-n23dcci037#review-the-project" target="_blank" rel="noopener" style="align-self:center;color:inherit;font-size:13px;font-weight:600">Code &amp; data</a>
           <div class="seg-group lang-group" id="season-tabs" role="group" aria-label="Season switcher">
             <button class="seg-btn active" data-season="2024-25">2024–25 Test (380)</button>
             <button class="seg-btn" data-season="2026-27">2026–27 Live (150)</button>
@@ -1399,6 +1400,7 @@
       const tr = t();
       const s = curSeason();
       document.documentElement.lang = activeLang;
+      document.getElementById('source-link').textContent = activeLang === 'vi' ? 'Mã nguồn và dữ liệu' : 'Code & data';
       document.getElementById('txt-eyebrow').textContent = tr.eyebrow;
       document.getElementById('txt-title').textContent = tr.title;
       document.getElementById('txt-splits').textContent = tr.splits(activeSeason);

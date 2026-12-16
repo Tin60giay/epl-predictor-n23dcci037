@@ -1,0 +1,93 @@
+{
+  "robots": {
+    "url": "https://en.wikipedia.org/robots.txt",
+    "final_url": "https://en.wikipedia.org/robots.txt",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "etag": null,
+    "last_modified": "Fri, 30 Oct 2026 13:58:26 GMT",
+    "started_at_utc": "2026-12-10T10:03:21.008009+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:21.539926+00:00",
+    "sha256": "48b98d80c8444d37cdf50cc9a4d2257b66039477e581066d2356062a4cbd678f"
+  },
+  "2020-21": {
+    "url": "https://en.wikipedia.org/wiki/2020%E2%80%9321_Premier_League",
+    "final_url": "https://en.wikipedia.org/wiki/2020%E2%80%9321_Premier_League",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "last_modified": "Thu, 10 Dec 2026 07:17:54 GMT",
+    "started_at_utc": "2026-12-10T10:03:03.312987+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:04.062199+00:00",
+    "sha256": "3eda176cdc0a6a5231c63bd38d761f78c48c7ed30d9902d41ce81bb17d7e47f6",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, 2020-21 Premier League; extracted standings; column normalization and team-name mapping applied",
+    "license_links": [
+      "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License"
+    ]
+  },
+  "2021-22": {
+    "url": "https://en.wikipedia.org/wiki/2021%E2%80%9322_Premier_League",
+    "final_url": "https://en.wikipedia.org/wiki/2021%E2%80%9322_Premier_League",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "last_modified": "Thu, 10 Dec 2026 07:18:06 GMT",
+    "started_at_utc": "2026-12-10T10:03:22.041479+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:22.880363+00:00",
+    "sha256": "5855e48b22c594b6246bff5648de2436a9ec642fb95a23b003f4cc74f4293c41",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, 2021-22 Premier League; extracted standings; column normalization and team-name mapping applied",
+    "license_links": [
+      "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License"
+    ]
+  },
+  "2022-23": {
+    "url": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Premier_League",
+    "final_url": "https://en.wikipedia.org/wiki/2022%E2%80%9323_Premier_League",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "last_modified": "Thu, 10 Dec 2026 07:18:19 GMT",
+    "started_at_utc": "2026-12-10T10:03:25.033880+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:26.817552+00:00",
+    "sha256": "cad2f1f15e49ad42121f98908506c52843be9fc045801194796561e0b3c9062d",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, 2022-23 Premier League; extracted standings; column normalization and team-name mapping applied",
+    "license_links": [
+      "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License"
+    ]
+  },
+  "2023-24": {
+    "url": "https://en.wikipedia.org/wiki/2023%E2%80%9324_Premier_League",
+    "final_url": "https://en.wikipedia.org/wiki/2023%E2%80%9324_Premier_League",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "last_modified": "Thu, 10 Dec 2026 07:18:29 GMT",
+    "started_at_utc": "2026-12-10T10:03:28.953968+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:31.010170+00:00",
+    "sha256": "a6155215f8a896c69aefb1344f496b76253b5f30652b80ccbb7defaad3bce819",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, 2023-24 Premier League; extracted standings; column normalization and team-name mapping applied",
+    "license_links": [
+      "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License"
+    ]
+  },
+  "2024-25": {
+    "url": "https://en.wikipedia.org/wiki/2024%E2%80%9325_Premier_League",
+    "final_url": "https://en.wikipedia.org/wiki/2024%E2%80%9325_Premier_League",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "last_modified": "Thu, 10 Dec 2026 07:18:38 GMT",
+    "started_at_utc": "2026-12-10T10:03:33.052286+00:00",
+    "retrieved_at_utc": "2026-12-10T10:03:34.264895+00:00",
+    "sha256": "39ce9cfbe618ee9628a79c2aa16ee2393fe68ab5c66e88100b413aa0ad9968b7",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, 2024-25 Premier League; extracted standings; column normalization and team-name mapping applied",
+    "license_links": [
+      "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "reference": "Wikipedia contributors; CC BY-SA 4.0; see source URLs and HTML manifest",
+  "scope": "100 team-season aggregate standings, not match-by-match validation; no reference data used for model fitting or features",
+  "rows": 100,
+  "matching_match_stat_rows": 100,
+  "point_discrepancies": [
+    {
+      "season": "2023-24",
+      "team": "Everton FC",
+      "calculated_points": 48,
+      "reference_points": 40,
+      "delta_points": 8
+    },
+    {
+      "season": "2023-24",
+      "team": "Nottingham Forest FC",
+      "calculated_points": 36,
+      "reference_points": 32,
+      "delta_points": 4
+    }
+  ],
+  "unresolved_match_stat_discrepancies": 0,
+  "points_reconciled_rows": 100,
+  "deduction_evidence": "2023-24 article narrative and league-table notes explicitly state Everton eight points, Nottingham Forest four points; archived HTML retained"
+}

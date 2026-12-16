@@ -2,6 +2,7 @@ import csv
 import json
 import re
 import unittest
+from urllib.parse import urlsplit
 
 from epl.paths import ROOT, WEB, RESULTS
 
@@ -19,7 +20,7 @@ class DashboardTests(unittest.TestCase):
         ]:
             for url in re.findall(pattern, (ROOT / file).read_text(encoding="utf-8")):
                 if not url.startswith(("https://", "#")):
-                    self.assertTrue((ROOT / url.split("#")[0]).exists(), url)
+                    self.assertTrue((ROOT / urlsplit(url).path).exists(), url)
 
     def test_played_matches(self):
         for season, count in [("2024-25", 380), ("2026-27", 150)]:

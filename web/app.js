@@ -219,7 +219,7 @@ function animateHeroNumbers(targetNum, targetAcc, badgeTextOverride = null) {
   const t0 = performance.now();
 
   function frame(now) {
-    const p = Math.min(1, (now - t0) / dur);
+    const p = Math.max(0, Math.min(1, (now - t0) / dur));
     const e = easeOutCubic(p);
     const curH = Math.round(startHits + (targetNum - startHits) * e);
     numEl.textContent = curH;
@@ -246,7 +246,7 @@ function animateProbNumbers(targetProbs) {
   const t0 = performance.now();
 
   function frame(now) {
-    const p = Math.min(1, (now - t0) / dur);
+    const p = Math.max(0, Math.min(1, (now - t0) / dur));
     const e = easeOutCubic(p);
     ['H', 'D', 'A'].forEach(c => {
       const val = start[c] + (targetProbs[c] - start[c]) * e;

@@ -1,0 +1,201 @@
+match_date,home_team,away_team,result,prediction
+2024-08-17,Everton FC,Brighton & Hove Albion FC,A,H
+2024-08-17,Ipswich Town FC,Liverpool FC,A,H
+2024-08-17,Nottingham Forest FC,AFC Bournemouth,D,H
+2024-08-17,West Ham United FC,Aston Villa FC,A,H
+2024-08-18,Brentford FC,Crystal Palace FC,H,A
+2024-08-19,Leicester City FC,Tottenham Hotspur FC,D,H
+2024-08-24,Crystal Palace FC,West Ham United FC,A,H
+2024-08-25,AFC Bournemouth,Newcastle United FC,D,A
+2024-08-31,Arsenal FC,Brighton & Hove Albion FC,D,H
+2024-08-31,Everton FC,AFC Bournemouth,A,H
+2024-08-31,Ipswich Town FC,Fulham FC,D,A
+2024-08-31,Leicester City FC,Aston Villa FC,A,H
+2024-08-31,Nottingham Forest FC,Wolverhampton Wanderers FC,D,H
+2024-09-01,Chelsea FC,Crystal Palace FC,D,H
+2024-09-14,Brighton & Hove Albion FC,Ipswich Town FC,D,H
+2024-09-14,Crystal Palace FC,Leicester City FC,D,H
+2024-09-14,Fulham FC,West Ham United FC,D,H
+2024-09-14,Liverpool FC,Nottingham Forest FC,A,H
+2024-09-15,Tottenham Hotspur FC,Arsenal FC,A,H
+2024-09-21,Crystal Palace FC,Manchester United FC,D,H
+2024-09-21,Leicester City FC,Everton FC,D,H
+2024-09-21,Southampton FC,Ipswich Town FC,D,H
+2024-09-22,Brighton & Hove Albion FC,Nottingham Forest FC,D,H
+2024-09-22,Manchester City FC,Arsenal FC,D,H
+2024-09-28,Brentford FC,West Ham United FC,D,H
+2024-09-28,Everton FC,Crystal Palace FC,H,A
+2024-09-28,Newcastle United FC,Manchester City FC,D,A
+2024-09-28,Nottingham Forest FC,Fulham FC,A,H
+2024-09-29,Ipswich Town FC,Aston Villa FC,D,A
+2024-09-29,Manchester United FC,Tottenham Hotspur FC,A,H
+2024-10-05,Everton FC,Newcastle United FC,D,A
+2024-10-05,Leicester City FC,AFC Bournemouth,H,A
+2024-10-06,Aston Villa FC,Manchester United FC,D,H
+2024-10-06,Brighton & Hove Albion FC,Tottenham Hotspur FC,H,A
+2024-10-06,Chelsea FC,Nottingham Forest FC,D,H
+2024-10-19,AFC Bournemouth,Arsenal FC,H,A
+2024-10-19,Fulham FC,Aston Villa FC,A,H
+2024-10-19,Ipswich Town FC,Everton FC,A,H
+2024-10-19,Manchester United FC,Brentford FC,H,A
+2024-10-19,Newcastle United FC,Brighton & Hove Albion FC,A,H
+2024-10-25,Leicester City FC,Nottingham Forest FC,A,H
+2024-10-26,Aston Villa FC,AFC Bournemouth,D,H
+2024-10-26,Brighton & Hove Albion FC,Wolverhampton Wanderers FC,D,H
+2024-10-26,Everton FC,Fulham FC,D,H
+2024-10-27,Arsenal FC,Liverpool FC,D,H
+2024-10-27,Crystal Palace FC,Tottenham Hotspur FC,H,A
+2024-10-27,West Ham United FC,Manchester United FC,H,A
+2024-11-02,Ipswich Town FC,Leicester City FC,D,A
+2024-11-02,Newcastle United FC,Arsenal FC,H,A
+2024-11-02,Southampton FC,Everton FC,H,A
+2024-11-02,Wolverhampton Wanderers FC,Crystal Palace FC,D,A
+2024-11-03,Manchester United FC,Chelsea FC,D,A
+2024-11-09,West Ham United FC,Everton FC,D,A
+2024-11-09,Wolverhampton Wanderers FC,Southampton FC,H,A
+2024-11-10,Chelsea FC,Arsenal FC,D,H
+2024-11-10,Nottingham Forest FC,Newcastle United FC,A,H
+2024-11-10,Tottenham Hotspur FC,Ipswich Town FC,A,H
+2024-11-23,AFC Bournemouth,Brighton & Hove Albion FC,A,H
+2024-11-23,Arsenal FC,Nottingham Forest FC,H,A
+2024-11-23,Aston Villa FC,Crystal Palace FC,D,H
+2024-11-23,Everton FC,Brentford FC,D,A
+2024-11-23,Fulham FC,Wolverhampton Wanderers FC,A,H
+2024-11-23,Leicester City FC,Chelsea FC,A,H
+2024-11-23,Manchester City FC,Tottenham Hotspur FC,A,H
+2024-11-24,Ipswich Town FC,Manchester United FC,D,A
+2024-11-25,Newcastle United FC,West Ham United FC,A,H
+2024-11-29,Brighton & Hove Albion FC,Southampton FC,D,H
+2024-11-30,Crystal Palace FC,Newcastle United FC,D,H
+2024-11-30,West Ham United FC,Arsenal FC,A,H
+2024-11-30,Wolverhampton Wanderers FC,AFC Bournemouth,A,H
+2024-12-01,Tottenham Hotspur FC,Fulham FC,D,H
+2024-12-03,Ipswich Town FC,Crystal Palace FC,A,H
+2024-12-03,Leicester City FC,West Ham United FC,H,A
+2024-12-04,Aston Villa FC,Brentford FC,H,A
+2024-12-04,Everton FC,Wolverhampton Wanderers FC,H,A
+2024-12-04,Manchester City FC,Nottingham Forest FC,H,A
+2024-12-04,Newcastle United FC,Liverpool FC,D,A
+2024-12-07,Crystal Palace FC,Manchester City FC,D,H
+2024-12-07,Manchester United FC,Nottingham Forest FC,A,H
+2024-12-08,Fulham FC,Arsenal FC,D,H
+2024-12-08,Leicester City FC,Brighton & Hove Albion FC,D,A
+2024-12-09,West Ham United FC,Wolverhampton Wanderers FC,H,A
+2024-12-14,Arsenal FC,Everton FC,D,H
+2024-12-14,Liverpool FC,Fulham FC,D,H
+2024-12-14,Wolverhampton Wanderers FC,Ipswich Town FC,A,H
+2024-12-15,Brighton & Hove Albion FC,Crystal Palace FC,A,H
+2024-12-16,AFC Bournemouth,West Ham United FC,D,H
+2024-12-21,Brentford FC,Nottingham Forest FC,A,H
+2024-12-21,Ipswich Town FC,Newcastle United FC,A,H
+2024-12-21,West Ham United FC,Brighton & Hove Albion FC,D,H
+2024-12-22,Everton FC,Chelsea FC,D,A
+2024-12-22,Fulham FC,Southampton FC,D,H
+2024-12-22,Leicester City FC,Wolverhampton Wanderers FC,A,H
+2024-12-22,Manchester United FC,AFC Bournemouth,A,H
+2024-12-22,Tottenham Hotspur FC,Liverpool FC,A,H
+2024-12-26,AFC Bournemouth,Crystal Palace FC,D,H
+2024-12-26,Chelsea FC,Fulham FC,A,H
+2024-12-26,Manchester City FC,Everton FC,D,H
+2024-12-26,Wolverhampton Wanderers FC,Manchester United FC,H,A
+2024-12-27,Brighton & Hove Albion FC,Brentford FC,D,A
+2024-12-29,Everton FC,Nottingham Forest FC,A,H
+2024-12-29,Fulham FC,AFC Bournemouth,D,H
+2024-12-29,Tottenham Hotspur FC,Wolverhampton Wanderers FC,D,A
+2024-12-30,Aston Villa FC,Brighton & Hove Albion FC,D,H
+2024-12-30,Ipswich Town FC,Chelsea FC,H,A
+2025-01-04,Brighton & Hove Albion FC,Arsenal FC,D,A
+2025-01-04,Crystal Palace FC,Chelsea FC,D,H
+2025-01-05,Fulham FC,Ipswich Town FC,D,H
+2025-01-05,Liverpool FC,Manchester United FC,D,H
+2025-01-14,Brentford FC,Manchester City FC,D,H
+2025-01-14,Chelsea FC,AFC Bournemouth,D,A
+2025-01-14,Nottingham Forest FC,Liverpool FC,D,A
+2025-01-14,West Ham United FC,Fulham FC,H,A
+2025-01-16,Ipswich Town FC,Brighton & Hove Albion FC,A,H
+2025-01-18,Arsenal FC,Aston Villa FC,D,H
+2025-01-18,Newcastle United FC,AFC Bournemouth,A,H
+2025-01-18,West Ham United FC,Crystal Palace FC,A,H
+2025-01-20,Chelsea FC,Wolverhampton Wanderers FC,H,A
+2025-01-25,AFC Bournemouth,Nottingham Forest FC,H,A
+2025-01-25,Brighton & Hove Albion FC,Everton FC,A,H
+2025-01-26,Aston Villa FC,West Ham United FC,D,H
+2025-01-26,Crystal Palace FC,Brentford FC,A,H
+2025-01-26,Fulham FC,Manchester United FC,A,H
+2025-01-26,Tottenham Hotspur FC,Leicester City FC,A,H
+2025-02-01,Ipswich Town FC,Southampton FC,A,H
+2025-02-01,Newcastle United FC,Fulham FC,A,H
+2025-02-01,Wolverhampton Wanderers FC,Aston Villa FC,H,A
+2025-02-02,Arsenal FC,Manchester City FC,H,A
+2025-02-02,Brentford FC,Tottenham Hotspur FC,A,H
+2025-02-02,Manchester United FC,Crystal Palace FC,A,H
+2025-02-12,Everton FC,Liverpool FC,D,H
+2025-02-14,Brighton & Hove Albion FC,Chelsea FC,H,A
+2025-02-15,Aston Villa FC,Ipswich Town FC,D,H
+2025-02-15,Crystal Palace FC,Everton FC,A,H
+2025-02-16,Tottenham Hotspur FC,Manchester United FC,H,A
+2025-02-19,Aston Villa FC,Liverpool FC,D,A
+2025-02-22,AFC Bournemouth,Wolverhampton Wanderers FC,A,H
+2025-02-22,Arsenal FC,West Ham United FC,A,H
+2025-02-22,Everton FC,Manchester United FC,D,H
+2025-02-22,Fulham FC,Crystal Palace FC,A,H
+2025-02-23,Manchester City FC,Liverpool FC,A,H
+2025-02-23,Newcastle United FC,Nottingham Forest FC,H,A
+2025-02-25,Brighton & Hove Albion FC,AFC Bournemouth,H,A
+2025-02-25,Wolverhampton Wanderers FC,Fulham FC,A,H
+2025-02-26,Brentford FC,Everton FC,D,H
+2025-02-26,Nottingham Forest FC,Arsenal FC,D,A
+2025-02-26,Tottenham Hotspur FC,Manchester City FC,A,H
+2025-03-08,Brentford FC,Aston Villa FC,A,H
+2025-03-08,Nottingham Forest FC,Manchester City FC,H,A
+2025-03-08,Wolverhampton Wanderers FC,Everton FC,D,A
+2025-03-09,Manchester United FC,Arsenal FC,D,H
+2025-03-09,Tottenham Hotspur FC,AFC Bournemouth,D,H
+2025-03-10,West Ham United FC,Newcastle United FC,A,H
+2025-03-15,Everton FC,West Ham United FC,D,H
+2025-03-15,Manchester City FC,Brighton & Hove Albion FC,D,A
+2025-04-02,AFC Bournemouth,Ipswich Town FC,A,H
+2025-04-02,Brighton & Hove Albion FC,Aston Villa FC,A,H
+2025-04-02,Newcastle United FC,Brentford FC,H,A
+2025-04-02,Southampton FC,Crystal Palace FC,D,A
+2025-04-05,Everton FC,Arsenal FC,D,A
+2025-04-05,West Ham United FC,AFC Bournemouth,D,H
+2025-04-06,Brentford FC,Chelsea FC,D,H
+2025-04-06,Fulham FC,Liverpool FC,H,A
+2025-04-06,Manchester United FC,Manchester City FC,D,H
+2025-04-12,Arsenal FC,Brentford FC,D,H
+2025-04-12,Brighton & Hove Albion FC,Leicester City FC,D,H
+2025-04-12,Nottingham Forest FC,Everton FC,A,H
+2025-04-13,Chelsea FC,Ipswich Town FC,D,H
+2025-04-14,AFC Bournemouth,Fulham FC,H,A
+2025-04-19,Aston Villa FC,Newcastle United FC,H,A
+2025-04-19,Crystal Palace FC,AFC Bournemouth,D,H
+2025-04-19,Everton FC,Manchester City FC,A,H
+2025-04-19,West Ham United FC,Southampton FC,D,H
+2025-04-20,Fulham FC,Chelsea FC,A,H
+2025-04-22,Manchester City FC,Aston Villa FC,H,A
+2025-04-23,Arsenal FC,Crystal Palace FC,D,H
+2025-04-26,Brighton & Hove Albion FC,West Ham United FC,H,A
+2025-04-27,AFC Bournemouth,Manchester United FC,D,H
+2025-05-01,Nottingham Forest FC,Brentford FC,A,H
+2025-05-03,Arsenal FC,AFC Bournemouth,A,H
+2025-05-03,Everton FC,Ipswich Town FC,D,H
+2025-05-04,Brighton & Hove Albion FC,Newcastle United FC,D,A
+2025-05-04,West Ham United FC,Tottenham Hotspur FC,D,H
+2025-05-05,Crystal Palace FC,Nottingham Forest FC,D,A
+2025-05-10,AFC Bournemouth,Aston Villa FC,A,H
+2025-05-10,Fulham FC,Everton FC,A,H
+2025-05-10,Southampton FC,Manchester City FC,D,A
+2025-05-10,Wolverhampton Wanderers FC,Brighton & Hove Albion FC,A,H
+2025-05-11,Liverpool FC,Arsenal FC,D,H
+2025-05-11,Manchester United FC,West Ham United FC,A,H
+2025-05-11,Nottingham Forest FC,Leicester City FC,D,H
+2025-05-11,Tottenham Hotspur FC,Crystal Palace FC,A,H
+2025-05-18,Arsenal FC,Newcastle United FC,H,A
+2025-05-18,Brentford FC,Fulham FC,A,H
+2025-05-18,West Ham United FC,Nottingham Forest FC,A,H
+2025-05-25,Liverpool FC,Crystal Palace FC,D,H
+2025-05-25,Manchester United FC,Aston Villa FC,H,A
+2025-05-25,Newcastle United FC,Everton FC,A,H
+2025-05-25,Nottingham Forest FC,Chelsea FC,A,H
+2025-05-25,Wolverhampton Wanderers FC,Brentford FC,D,A

@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .ipynb_checkpoints/
+data/reference/*.html
+data/reference/robots.txt
+.venv-*/
+.DS_Store

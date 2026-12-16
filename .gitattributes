@@ -1,3 +1,10 @@
 *.csv -text
 *.json -text
 *.js text eol=lf
+results/**/*.csv text eol=lf
+data/processed/*.csv text eol=lf
+data/features/*.csv text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf

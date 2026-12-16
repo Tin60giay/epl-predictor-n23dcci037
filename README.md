@@ -1,42 +1,51 @@
 # Premier League match predictor
 
-[Open the interactive dashboard](https://tin60giay.github.io/epl-predictor-n23dcci037/) · [Browse the code](code/) · [View the 1,900 matches](code/data/processed/matches_clean.csv)
+[Open the dashboard](https://tin60giay.github.io/epl-predictor-n23dcci037/) · [Explore the notebook](notebooks/analysis.ipynb) · [View the 1,900 matches](data/processed/matches_clean.csv)
 
-Team N23DCCI037 studied five Premier League seasons to see whether pre-match statistics could beat a simple prediction of a home win every time. Select a model and click a match square to compare the prediction with the actual result. The dashboard supports English and Vietnamese.
+Team N23DCCI037 compared pre-match forecasts with a simple rule of always picking the home team. On the 380 matches in 2024–25, both V3B models got 207 results right, compared with 155 for the baseline. They struggled with draws. Random Forest missed all 93 and Logistic Regression identified two.
 
 ## Review the project
 
-- [Analysis notebook](code/DoAn_BongDa_N23DCCI037.ipynb) shows the cleaning steps, charts and initial V1 experiments. [Data checks](code/test_project.py) test the time split and what happens when future or same-day scores change.
-- [OpenFootball JSON](code/data/raw/) provides scores. [Football-Data CSVs](code/experiments/v2_football_data/raw_fd/) provide match statistics and opening odds. Each folder includes a source manifest. [Wikipedia standings](code/data/reference_html/manifest.json) were used for a separate [cross-check](code/data/processed/source_comparison_summary.json).
-- [Dashboard export code](code/demo/export_demo_data.py) fits the selected models and writes [demo_data.js](demo_data.js). The [interface](index.html) reads these predictions in the browser.
+| Version | Inputs and code | Test accuracy | Evidence |
+| --- | --- | ---: | --- |
+| Baseline | [Most frequent outcome](epl/v1.py) | 40.79% | [Metrics](results/v1/test_metrics.csv) |
+| V1 | [Five-match form](epl/v1.py) | 47.37% | [8 features](data/features/v1.csv) |
+| V2 | [Elo, venue and longer form](epl/v2.py) | 54.21% | [Predictions](results/v2/test_predictions.csv) |
+| V3A | [Match statistics](epl/v3.py) | 54.21% | [Predictions](results/v3a/test_predictions.csv) |
+| V3B | [Statistics and opening odds](epl/v3.py) | 54.47% | [Predictions](results/v3b/test_predictions.csv) |
 
-We trained on 1,140 matches in 2020–23, selected model settings on 380 matches in 2023–24 and tested on 380 matches in 2024–25. File names retain the original experiment numbering. The table maps those names to the dashboard and report.
+V1 and V2 use Random Forest in the dashboard. V3A uses Logistic Regression. V3B includes both. To check the draw counts, filter the V3B predictions to rows where **result** is **D** and compare the two prediction columns.
 
-| Dashboard model | Training code | Test accuracy | Results |
-|---|---|---:|---|
-| Majority Baseline | [project.py](code/project.py) | 40.79% | [Metrics](code/data/processed/test_metrics.csv) |
-| V1 Random Forest, recent form | [project.py](code/project.py) | 47.37% | [Features](code/data/processed/features.csv) |
-| V2 Random Forest, Elo and form | [run_v1.py](code/experiments/v1_elo_form/run_v1.py) | 54.21% | [Predictions](code/experiments/v1_elo_form/test_predictions_v1.csv) |
-| V3A Logistic Regression, match statistics | [run_v2.py](code/experiments/v2_football_data/run_v2.py) | 54.21% | [Predictions](code/experiments/v2_football_data/test_predictions_v2_stats_only.csv) |
-| V3B Random Forest and Logistic Regression, opening odds | [run_v2.py](code/experiments/v2_football_data/run_v2.py) | 54.47% each | [Predictions](code/experiments/v2_football_data/test_predictions_v2_with_odds.csv) |
-
-Both V3B models got 207 matches right. Random Forest missed all 93 draws, while Logistic Regression identified two. To check this, filter the V3B predictions to rows where **result** is **D** and compare the two prediction columns.
+Training covers 1,140 matches from 2020–21 through 2022–23. The next 380 matches form the validation set. The 2024–25 season is the test set. See the [V2 summary](results/v2/summary.md) and [V3 comparison](results/v3/summary.md) for all models and uncertainty intervals.
 
 ## Run locally
 
-Select **Code → Download ZIP** and extract it. Open **index.html** without moving its adjacent JS and SVG files. No server is needed. The 2026–27 Live tab is a snapshot of 150 matches through 14 December 2026. The [additional seasons](code/demo/live_data/) supply match history for that tab and do not change the training period.
+Download and extract the repository ZIP. Open **index.html** with the **web** directory beside it. Select a club, model or matchweek and click a square to inspect a fixture. The 2026–27 tab is a saved snapshot of 150 matches through 14 December 2026. The ten upcoming fixtures in matchweek 16 have no scores or accuracy. Odds-based models are unavailable for those fixtures.
 
-To retrain and rebuild the demo, run these commands from the repository root in a fresh environment. Tested with Python 3.14.6. All match inputs are included. The final command replaces the local dashboard predictions and checks the seven test accuracies.
+For Python, start in the repository root with an active virtual environment. Tested on Python 3.14.6. All inputs for model training are included.
 
 ~~~bash
 python -m pip install -r requirements.txt
-python code/test_project.py
-python code/project.py
-python code/experiments/v1_elo_form/run_v1.py
-python code/experiments/v2_football_data/run_v2.py
-python code/demo/export_demo_data.py
+python -m unittest discover -v
+python -m epl build
 ~~~
 
-For a quick check with the saved features, run only the install and export commands. To run the optional notebook, install Jupyter and matplotlib and open it from the code directory. The optional [standings scraper](code/scrape_standings.py) requires beautifulsoup4 and the --download flag to fetch Wikipedia pages. The original HTML pages are not bundled.
+The build runs V1, V2 and both V3 branches, writes their metrics and regenerates the dashboard. To refresh only the dashboard from the saved data, use **python -m epl export**. Refresh the browser after exporting.
 
-Sources include [OpenFootball](https://github.com/openfootball/football.json), [Football-Data](https://www.football-data.co.uk/englandm.php) and [Wikipedia contributors](code/data/reference_html/ATTRIBUTION.md).
+## Repository guide
+
+| Directory | Contents |
+| --- | --- |
+| [epl](epl/) | Python package, [command entry point](epl/__main__.py), [paths](epl/paths.py) and [dashboard exporter](epl/export.py) |
+| [data](data/) | [Source snapshots](data/raw/), [clean and enriched matches](data/processed/) and [pre-match features](data/features/) |
+| [results](results/) | Metrics, validation runs, confusion matrices, per-match predictions and [data checks](results/audit/) |
+| [notebooks](notebooks/) | Exploratory analysis and V1 evaluation. Install Jupyter and matplotlib to rerun the notebook. |
+| [tests](tests/) | Chronological splits, same-day isolation, saved results, page links and upcoming fixtures |
+| [web](web/) | Styles, dashboard interactions, logo and generated predictions. GitHub Pages opens [index.html](index.html) at the repository root. |
+
+## Data sources and optional checks
+
+- [OpenFootball](data/raw/openfootball/manifest.json) supplies the original scores under [CC0](data/raw/openfootball/LICENSE.md). Run **python -m epl.audit** to check source hashes and the fixture schedule.
+- [Football-Data](data/raw/football-data/manifest.json) supplies match statistics and opening odds. [Later seasons](data/raw/live/) provide the history and schedule for the 2026–27 demo.
+- [Wikipedia](data/reference/ATTRIBUTION.md) provides a separate [standings check](results/audit/source_comparison_summary.json). Install beautifulsoup4 and run **python -m epl.standings --download** to fetch the pages. This optional check requires internet access.
+- Run **python -m epl.uncertainty** for the V1 weekly bootstrap and **python -m epl.sensitivity** for the sensitivity analysis.

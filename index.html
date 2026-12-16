@@ -228,6 +228,19 @@
       color: #FFFFFF;
     }
 
+    .seg-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .lang-group .seg-btn {
       font-family: var(--mono);
       font-size: 11.5px;
@@ -500,6 +513,18 @@
 
     .u-sq.miss {
       background: var(--ink);
+    }
+
+    .u-sq.pred-h {
+      background: var(--ink);
+    }
+
+    .u-sq.pred-a {
+      background: var(--pl-green);
+    }
+
+    .u-sq.pred-d {
+      background: var(--pl-cyan);
     }
 
     .u-sq.selected {
@@ -919,6 +944,7 @@
           <div class="seg-group lang-group" id="season-tabs" role="group" aria-label="Season switcher">
             <button class="seg-btn active" data-season="2024-25">2024–25 Test (380)</button>
             <button class="seg-btn" data-season="2026-27">2026–27 Live (150)</button>
+            <button class="seg-btn" data-season="2026-27-next">MW 16 Upcoming (10)</button>
           </div>
           <div class="seg-group lang-group" id="lang-tabs" role="group" aria-label="Language toggle">
             <button class="seg-btn active" data-lang="en">EN</button>
@@ -1148,25 +1174,43 @@
         title: 'Premier League Pre-Match Outcome Predictor',
         splits: s => s === '2024-25'
           ? 'TRAIN: 2020–23 (1,140) · VAL: 2023–24 (380) · TEST: 2024–25 (380)'
-          : `FROZEN MODEL (TRAIN 2020–23) · LIVE DEMO 2026–27 (150 played, up to ${curSeason().lastDate}) · NO RETRAINING`,
-        seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Live (150)' },
+          : s === '2026-27'
+            ? `FROZEN MODEL (TRAIN 2020–23) · LIVE DEMO 2026–27 (150 played, up to ${curSeason().lastDate}) · NO RETRAINING`
+            : `FROZEN ODDS-FREE MODELS (TRAIN 2020–23) · UPCOMING MW 16 FORECAST (${curSeason().lastDate})`,
+        seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Live (150)', '2026-27-next': 'MW 16 Upcoming (10)' },
         allClubs: n => `All 20 Clubs (${n})`,
         allMWs: w => `All ${w} Matchweeks`,
+        mwSingle: w => `Matchweek ${w} Only`,
         mwLong: w => `Matchweek ${w}`,
         mwShort: w => `MW ${w}`,
-        fig01a: '10x10 waffle lattice showing correct Home, correct Away/Draw, and missed ratios per 100 filtered matches.',
+        fig01a: isUp => isUp
+          ? '10x10 waffle lattice showing predicted Home, Away, and Draw split across the upcoming Matchweek 16 fixtures.'
+          : '10x10 waffle lattice showing correct Home, correct Away/Draw, and missed ratios per 100 filtered matches.',
         source: s => s === '2024-25'
           ? 'Source: Premier League 2024–25 Holdout Test'
-          : `Source: Premier League 2026–27 Live Demo (up to ${curSeason().lastDate})`,
+          : s === '2026-27'
+            ? `Source: Premier League 2026–27 Live Demo (up to ${curSeason().lastDate})`
+            : `Source: OpenFootball 2026–27 Schedule (${curSeason().lastDate})`,
         accTag: 'ACCURACY',
+        upcomingTag: d => `UPCOMING · ${d}`,
         centerCap: (total, modelLbl, s) => s === '2024-25'
           ? `of <strong>${total}</strong> unseen 2024–25 matches predicted accurately by <strong>${modelLbl}</strong>.`
-          : `of <strong>${total}</strong> live 2026–27 matches predicted accurately by frozen <strong>${modelLbl}</strong>.`,
+          : s === '2026-27'
+            ? `of <strong>${total}</strong> live 2026–27 matches predicted accurately by frozen <strong>${modelLbl}</strong>.`
+            : `upcoming MW 16 fixtures forecasted by frozen <strong>${modelLbl}</strong> (odds-free).`,
         wHome: n => `Correct Home (${n})`,
         wOther: n => `Correct Away/Draw (${n})`,
         wMiss: n => `Missed (${n})`,
+        wPredH: n => `Pred Home (${n})`,
+        wPredA: n => `Pred Away (${n})`,
+        wPredD: n => `Pred Draw (${n})`,
         matrixTitle: lbl => `${lbl} · Match Matrix`,
         matrixMeta: (h, m) => `${h} hit (green) · ${m} miss (plum)`,
+        matrixMetaUp: (ph, pa, pd) => `Pred: ${ph} Home · ${pa} Away · ${pd} Draw`,
+        upcomingBadge: 'UPCOMING',
+        naNoOdds: 'N/A (No odds)',
+        upcomingOutcome: d => `Scheduled (${d})`,
+        mwProbCol: 'Top Prob',
         lblH: 'HOME (H)',
         lblD: 'DRAW (D)',
         lblA: 'AWAY (A)',
@@ -1228,25 +1272,43 @@
         title: 'Hệ thống Dự đoán Kết quả Ngoại hạng Anh',
         splits: s => s === '2024-25'
           ? 'TRAIN: 2020–23 (1.140) · VAL: 2023–24 (380) · TEST: 2024–25 (380)'
-          : `MÔ HÌNH KHÓA TỪ TRAIN 2020–23 · DEMO MÙA HIỆN TẠI 2026–27 (150 trận tới ${curSeason().lastDate}) · KHÔNG TRAIN LẠI`,
-        seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Hiện tại (150)' },
+          : s === '2026-27'
+            ? `MÔ HÌNH KHÓA TỪ TRAIN 2020–23 · DEMO MÙA HIỆN TẠI 2026–27 (150 trận tới ${curSeason().lastDate}) · KHÔNG TRAIN LẠI`
+            : `MÔ HÌNH KHÔNG DÙNG KÈO (TRAIN 2020–23) · DỰ ĐOÁN VÒNG 16 SẮP ĐÁ (${curSeason().lastDate})`,
+        seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Hiện tại (150)', '2026-27-next': 'Vòng 16 Sắp đá (10)' },
         allClubs: n => `Tất cả 20 CLB (${n})`,
         allMWs: w => `Tất cả ${w} vòng đấu`,
+        mwSingle: w => `Chỉ Vòng ${w}`,
         mwLong: w => `Vòng ${w}`,
         mwShort: w => `Vòng ${w}`,
-        fig01a: 'Lưới 10x10 ô thể hiện tỷ lệ dự đoán đúng Chủ nhà, đúng Khách/Hòa và đoán sai trên mỗi 100 trận đang lọc.',
+        fig01a: isUp => isUp
+          ? 'Lưới 10x10 ô thể hiện tỷ lệ dự đoán Chủ nhà, Đội khách và Hòa cho 10 trận Vòng 16 sắp đá.'
+          : 'Lưới 10x10 ô thể hiện tỷ lệ dự đoán đúng Chủ nhà, đúng Khách/Hòa và đoán sai trên mỗi 100 trận đang lọc.',
         source: s => s === '2024-25'
           ? 'Nguồn: Tập Test Ngoại hạng Anh 2024–25'
-          : `Nguồn: Demo Mùa hiện tại 2026–27 (tới ${curSeason().lastDate})`,
+          : s === '2026-27'
+            ? `Nguồn: Demo Mùa hiện tại 2026–27 (tới ${curSeason().lastDate})`
+            : `Nguồn: Lịch đấu OpenFootball 2026–27 (${curSeason().lastDate})`,
         accTag: 'ĐỘ CHÍNH XÁC',
+        upcomingTag: d => `SẮP ĐÁ · ${d}`,
         centerCap: (total, modelLbl, s) => s === '2024-25'
           ? `trên <strong>${total}</strong> trận mùa 2024–25 được dự đoán đúng bởi <strong>${modelLbl}</strong>.`
-          : `trên <strong>${total}</strong> trận mùa 2026–27 được dự đoán đúng bởi mô hình giữ nguyên <strong>${modelLbl}</strong>.`,
+          : s === '2026-27'
+            ? `trên <strong>${total}</strong> trận mùa 2026–27 được dự đoán đúng bởi mô hình giữ nguyên <strong>${modelLbl}</strong>.`
+            : `trận Vòng 16 sắp tới được dự đoán trước bởi <strong>${modelLbl}</strong> (không cần kèo).`,
         wHome: n => `Đúng Chủ nhà (${n})`,
         wOther: n => `Đúng Khách/Hòa (${n})`,
         wMiss: n => `Đoán sai (${n})`,
+        wPredH: n => `Đoán Chủ nhà (${n})`,
+        wPredA: n => `Đoán Khách (${n})`,
+        wPredD: n => `Đoán Hòa (${n})`,
         matrixTitle: lbl => `${lbl} · Ma trận từng trận`,
         matrixMeta: (h, m) => `${h} đúng (xanh) · ${m} sai (tím đậm)`,
+        matrixMetaUp: (ph, pa, pd) => `Dự đoán: ${ph} Chủ nhà · ${pa} Khách · ${pd} Hòa`,
+        upcomingBadge: 'CHƯA ĐÁ',
+        naNoOdds: 'Chưa có kèo',
+        upcomingOutcome: d => `Lịch đá (${d})`,
+        mwProbCol: 'Độ tự tin',
         lblH: 'CHỦ NHÀ (H)',
         lblD: 'HÒA (D)',
         lblA: 'KHÁCH (A)',
@@ -1309,7 +1371,7 @@
 
     function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
 
-    function animateHeroNumbers(targetHits, targetAcc) {
+    function animateHeroNumbers(targetNum, targetAcc, badgeTextOverride = null) {
       if (animState.rafCount) cancelAnimationFrame(animState.rafCount);
       const startHits = animState.hits;
       const startAcc = animState.acc;
@@ -1321,14 +1383,18 @@
       function frame(now) {
         const p = Math.min(1, (now - t0) / dur);
         const e = easeOutCubic(p);
-        const curH = Math.round(startHits + (targetHits - startHits) * e);
-        const curA = startAcc + (targetAcc - startAcc) * e;
+        const curH = Math.round(startHits + (targetNum - startHits) * e);
         numEl.textContent = curH;
-        pctEl.textContent = `${curA.toFixed(2)}% ${t().accTag}`;
+        if (badgeTextOverride) {
+          pctEl.textContent = badgeTextOverride;
+        } else {
+          const curA = startAcc + (targetAcc - startAcc) * e;
+          pctEl.textContent = `${curA.toFixed(2)}% ${t().accTag}`;
+        }
         if (p < 1) {
           animState.rafCount = requestAnimationFrame(frame);
         } else {
-          animState.hits = targetHits;
+          animState.hits = targetNum;
           animState.acc = targetAcc;
         }
       }
@@ -1365,9 +1431,10 @@
 
     function rebuildStaticDropdowns() {
       const s = curSeason();
+      const minW = s.minMw || 1;
       const clubs = Array.from(new Set(s.matches.flatMap(m => [m.home, m.away]))).sort();
       const prevClub = clubs.includes(clubSel.value) ? clubSel.value : 'ALL';
-      const prevMw = (Number(mwFilterSel.value) >= 1 && Number(mwFilterSel.value) <= s.maxMw) ? mwFilterSel.value : 'ALL';
+      const prevMw = (Number(mwFilterSel.value) >= minW && Number(mwFilterSel.value) <= s.maxMw) ? mwFilterSel.value : 'ALL';
 
       clubSel.innerHTML = `<option value="ALL">${t().allClubs(s.total)}</option>`;
       clubs.forEach(c => {
@@ -1379,9 +1446,11 @@
       clubSel.value = prevClub;
       filterClub = prevClub;
 
-      mwFilterSel.innerHTML = `<option value="ALL">${t().allMWs(s.maxMw)}</option>`;
+      mwFilterSel.innerHTML = s.isUpcoming
+        ? `<option value="ALL">${t().mwSingle(minW)}</option>`
+        : `<option value="ALL">${t().allMWs(s.maxMw)}</option>`;
       pickMwSel.innerHTML = '';
-      for (let w = 1; w <= s.maxMw; w++) {
+      for (let w = minW; w <= s.maxMw; w++) {
         const o1 = document.createElement('option');
         o1.value = String(w);
         o1.textContent = t().mwLong(w);
@@ -1399,12 +1468,15 @@
     function applyStaticI18n() {
       const tr = t();
       const s = curSeason();
+      if (s.isUpcoming && ['v3b', 'v3b_lr', 'market'].includes(activeModel)) {
+        activeModel = 'v2';
+      }
       document.documentElement.lang = activeLang;
       document.getElementById('source-link').textContent = activeLang === 'vi' ? 'Mã nguồn và dữ liệu' : 'Code & data';
       document.getElementById('txt-eyebrow').textContent = tr.eyebrow;
       document.getElementById('txt-title').textContent = tr.title;
       document.getElementById('txt-splits').textContent = tr.splits(activeSeason);
-      document.getElementById('txt-fig01a').textContent = tr.fig01a;
+      document.getElementById('txt-fig01a').textContent = tr.fig01a(s.isUpcoming);
       document.getElementById('txt-source').textContent = tr.source(activeSeason);
       document.getElementById('txt-lbl-h').textContent = tr.lblH;
       document.getElementById('txt-lbl-d').textContent = tr.lblD;
@@ -1427,8 +1499,8 @@
       document.getElementById('txt-mw-desc').textContent = tr.mwDesc;
       document.getElementById('th-fixture').textContent = tr.thFixture;
       document.getElementById('th-mw-pred').textContent = tr.thPred;
-      document.getElementById('th-mw-act').textContent = tr.thActual;
-      document.getElementById('th-mw-hit').textContent = tr.thHit;
+      document.getElementById('th-mw-act').textContent = s.isUpcoming ? tr.mwProbCol : tr.thActual;
+      document.getElementById('th-mw-hit').textContent = s.isUpcoming ? tr.thStatus : tr.thHit;
 
       document.querySelectorAll('#season-tabs .seg-btn').forEach(btn => {
         const sn = btn.getAttribute('data-season');
@@ -1437,9 +1509,17 @@
 
       document.querySelectorAll('#model-tabs .seg-btn').forEach(btn => {
         const m = btn.getAttribute('data-model');
-        const acc = s.summary[m].accuracy.toFixed(1);
-        const accDisp = activeLang === 'vi' ? acc.replace('.', ',') : acc;
-        btn.textContent = `${tr.tabPrefixes[m]} (${accDisp}%)`;
+        const info = s.summary[m];
+        const isUnavail = Boolean(info && info.unavailable);
+        btn.disabled = isUnavail;
+        btn.classList.toggle('active', m === activeModel);
+        if (isUnavail) {
+          btn.textContent = `${tr.tabPrefixes[m]} (—)`;
+        } else {
+          const acc = info.accuracy.toFixed(1);
+          const accDisp = activeLang === 'vi' ? acc.replace('.', ',') : acc;
+          btn.textContent = `${tr.tabPrefixes[m]} (${accDisp}%)`;
+        }
       });
       rebuildStaticDropdowns();
     }
@@ -1459,12 +1539,20 @@
 
     function renderHero(withCascade = true) {
       const tr = t();
+      const s = curSeason();
+      const isUp = Boolean(s.isUpcoming);
       const list = getFilteredMatches();
       const total = list.length;
+
       let hits = 0, hitH = 0, hitOther = 0;
+      let predH = 0, predD = 0, predA = 0;
       list.forEach(m => {
         const p = m.pred[activeModel];
-        if (p === m.actual) {
+        if (isUp) {
+          if (p === 'H') predH++;
+          else if (p === 'D') predD++;
+          else if (p === 'A') predA++;
+        } else if (p === m.actual) {
           hits++;
           if (p === 'H') hitH++;
           else hitOther++;
@@ -1472,22 +1560,24 @@
       });
       const misses = total - hits;
       const accNum = total ? (hits / total) * 100 : 0;
+      const centerNum = isUp ? total : hits;
+      const badgeOverride = isUp ? tr.upcomingTag(s.lastDate) : null;
 
       if (withCascade) {
-        animateHeroNumbers(hits, accNum);
+        animateHeroNumbers(centerNum, accNum, badgeOverride);
       } else {
-        animState.hits = hits;
+        animState.hits = centerNum;
         animState.acc = accNum;
-        document.getElementById('center-giant-num').textContent = hits;
-        document.getElementById('center-pct-tag').textContent = `${accNum.toFixed(2)}% ${tr.accTag}`;
+        document.getElementById('center-giant-num').textContent = centerNum;
+        document.getElementById('center-pct-tag').textContent = badgeOverride || `${accNum.toFixed(2)}% ${tr.accTag}`;
       }
 
       const modelLbl = tr.modelLabels[activeModel];
       document.getElementById('center-caption').innerHTML = tr.centerCap(total, modelLbl, activeSeason);
 
       // Waffle 10x10 with diagonal stagger animation
-      const nSolid = total ? Math.round((hitH / total) * 100) : 0;
-      const nHatch = total ? Math.round((hitOther / total) * 100) : 0;
+      const nSolid = total ? Math.round(((isUp ? predH : hitH) / total) * 100) : 0;
+      const nHatch = total ? Math.round(((isUp ? predA : hitOther) / total) * 100) : 0;
       const waffle = document.getElementById('waffle-grid');
       waffle.innerHTML = '';
       for (let i = 0; i < 100; i++) {
@@ -1499,21 +1589,32 @@
         waffle.appendChild(cell);
       }
       document.getElementById('waffle-n').textContent = `n = ${total}`;
-      document.getElementById('waffle-legend').innerHTML = `
-      <span class="legend-item"><span class="swatch solid"></span>${tr.wHome(hitH)}</span>
-      <span class="legend-item"><span class="swatch hatch"></span>${tr.wOther(hitOther)}</span>
-      <span class="legend-item"><span class="swatch"></span>${tr.wMiss(misses)}</span>
-    `;
+      document.getElementById('waffle-legend').innerHTML = isUp
+        ? `
+          <span class="legend-item"><span class="swatch solid"></span>${tr.wPredH(predH)}</span>
+          <span class="legend-item"><span class="swatch hatch"></span>${tr.wPredA(predA)}</span>
+          <span class="legend-item"><span class="swatch"></span>${tr.wPredD(predD)}</span>
+        `
+        : `
+          <span class="legend-item"><span class="swatch solid"></span>${tr.wHome(hitH)}</span>
+          <span class="legend-item"><span class="swatch hatch"></span>${tr.wOther(hitOther)}</span>
+          <span class="legend-item"><span class="swatch"></span>${tr.wMiss(misses)}</span>
+        `;
 
       // Unit Matrix with cascade + floating tooltip
       document.getElementById('matrix-title').textContent = tr.matrixTitle(modelLbl);
-      document.getElementById('matrix-meta').textContent = tr.matrixMeta(hits, misses);
+      document.getElementById('matrix-meta').textContent = isUp
+        ? tr.matrixMetaUp(predH, predA, predD)
+        : tr.matrixMeta(hits, misses);
       const grid = document.getElementById('unit-grid');
       grid.innerHTML = '';
       list.forEach((m, idx) => {
         const sq = document.createElement('div');
-        const isHit = m.pred[activeModel] === m.actual;
-        sq.className = `u-sq ${isHit ? 'hit' : 'miss'}${m.id === selectedMatchId ? ' selected' : ''}${withCascade ? ' animate-in' : ''}`;
+        const p = m.pred[activeModel];
+        const statusCls = isUp
+          ? (p === 'H' ? 'pred-h' : p === 'A' ? 'pred-a' : 'pred-d')
+          : (p === m.actual ? 'hit' : 'miss');
+        sq.className = `u-sq ${statusCls}${m.id === selectedMatchId ? ' selected' : ''}${withCascade ? ' animate-in' : ''}`;
         if (withCascade) sq.style.animationDelay = `${Math.min(idx, 120) * 2.5}ms`;
         sq.dataset.mid = m.id;
         sq.onclick = () => selectMatchById(m.id);
@@ -1567,31 +1668,42 @@
       }
 
       // Banner
+      const isUp = Boolean(s.isUpcoming);
       document.getElementById('m-home').textContent = m.home;
       document.getElementById('m-away').textContent = m.away;
       document.getElementById('m-helo').textContent = tr.preElo(m.ctx.h_elo);
       document.getElementById('m-aelo').textContent = tr.preElo(m.ctx.a_elo);
       document.getElementById('m-date').textContent = `${tr.mwShort(m.mw)} · ${m.date}`;
       const scoreEl = document.getElementById('m-score');
-      scoreEl.textContent = revealActual ? `${m.hg} : ${m.ag}` : '? : ?';
+      scoreEl.textContent = isUp ? 'VS' : (revealActual ? `${m.hg} : ${m.ag}` : '? : ?');
 
       // Outcome strip
       const predCode = m.pred[activeModel];
       const mktCode = m.pred.market;
       document.getElementById('out-pred').innerHTML = `${tagHtml(predCode)} ${tr.outcomes[predCode]}`;
-      document.getElementById('out-mkt').innerHTML = `${tagHtml(mktCode)} ${(m.prob.market[mktCode] * 100).toFixed(0)}%`;
+      document.getElementById('out-mkt').innerHTML = mktCode
+        ? `${tagHtml(mktCode)} ${(m.prob.market[mktCode] * 100).toFixed(0)}%`
+        : `<span style="color:var(--muted);">${tr.naNoOdds}</span>`;
 
       const actBox = document.getElementById('out-actual-box');
       const actEl = document.getElementById('out-actual');
+      const revealBtn = document.getElementById('reveal-btn');
       actBox.className = 'out-box';
-      if (revealActual) {
-        const isHit = predCode === m.actual;
-        actBox.classList.add(isHit ? 'win-hit' : 'win-miss');
-        actEl.innerHTML = `${tagHtml(m.actual)} ${tr.outcomes[m.actual]} · <strong>${isHit ? tr.hitWord : tr.missWord}</strong>`;
+      if (isUp) {
+        revealBtn.disabled = true;
+        revealBtn.textContent = tr.upcomingBadge;
+        actEl.innerHTML = `<span class="tag tag-d">${tr.upcomingBadge}</span> ${tr.upcomingOutcome(m.date)}`;
       } else {
-        actEl.textContent = tr.hiddenScore;
+        revealBtn.disabled = false;
+        revealBtn.textContent = revealActual ? tr.btnHide : tr.btnReveal;
+        if (revealActual) {
+          const isHit = predCode === m.actual;
+          actBox.classList.add(isHit ? 'win-hit' : 'win-miss');
+          actEl.innerHTML = `${tagHtml(m.actual)} ${tr.outcomes[m.actual]} · <strong>${isHit ? tr.hitWord : tr.missWord}</strong>`;
+        } else {
+          actEl.textContent = tr.hiddenScore;
+        }
       }
-      document.getElementById('reveal-btn').textContent = revealActual ? tr.btnHide : tr.btnReveal;
 
       // Pre-match context indicators
       const lbls = tr.ctxLabels;
@@ -1601,9 +1713,9 @@
         m.ctx.gd15_diff ?? '—',
         m.ctx.sot_net15_diff ?? '—',
         m.ctx.rest_diff ?? '—',
-        (m.ctx.odd_pH * 100).toFixed(1) + '%',
-        (m.ctx.odd_pD * 100).toFixed(1) + '%',
-        (m.ctx.odd_pA * 100).toFixed(1) + '%'
+        m.ctx.odd_pH != null ? (m.ctx.odd_pH * 100).toFixed(1) + '%' : '—',
+        m.ctx.odd_pD != null ? (m.ctx.odd_pD * 100).toFixed(1) + '%' : '—',
+        m.ctx.odd_pA != null ? (m.ctx.odd_pA * 100).toFixed(1) + '%' : '—'
       ];
       document.getElementById('ctx-grid').innerHTML = lbls.map((k, i) => `
       <div class="ctx-cell"><div class="ctx-k">${k}</div><div class="ctx-v">${ctxVals[i]}</div></div>
@@ -1613,10 +1725,20 @@
       document.getElementById('cross-model-tbody').innerHTML = MODEL_ORDER.map(key => {
         const mp = m.pred[key];
         const mpr = m.prob[key];
+        if (!mp || !mpr) {
+          return `
+          <tr style="opacity:0.5;">
+            <td>${tr.modelLabels[key]}</td>
+            <td colspan="5" style="color:var(--muted); font-family:var(--mono); font-size:11px;">${tr.naNoOdds}</td>
+          </tr>
+        `;
+        }
         const hit = mp === m.actual;
-        const statusHtml = revealActual
-          ? `<span class="tag ${hit ? 'tag-hit' : 'tag-miss'}">${hit ? tr.hitWord : tr.missWord}</span>`
-          : '<span style="color:var(--muted);">—</span>';
+        const statusHtml = isUp
+          ? `<span class="tag tag-d">${tr.upcomingBadge}</span>`
+          : revealActual
+            ? `<span class="tag ${hit ? 'tag-hit' : 'tag-miss'}">${hit ? tr.hitWord : tr.missWord}</span>`
+            : '<span style="color:var(--muted);">—</span>';
         return `
         <tr class="${key === activeModel ? 'active-model-row' : ''}">
           <td>${tr.modelLabels[key]}</td>
@@ -1632,15 +1754,28 @@
       // Matchweek simulator table (FIG. 02B)
       const weekList = curSeason().matches.filter(x => x.mw === m.mw);
       let wkHits = 0;
-      weekList.forEach(x => { if (x.pred[activeModel] === x.actual) wkHits++; });
+      weekList.forEach(x => { if (!isUp && x.pred[activeModel] === x.actual) wkHits++; });
       document.getElementById('mw-sim-title').textContent = tr.mwTitle(m.mw);
-      document.getElementById('mw-sim-score').textContent = revealActual
-        ? tr.mwScore(wkHits, weekList.length)
-        : tr.mwCount(weekList.length);
+      document.getElementById('mw-sim-score').textContent = isUp
+        ? tr.mwCount(weekList.length)
+        : revealActual
+          ? tr.mwScore(wkHits, weekList.length)
+          : tr.mwCount(weekList.length);
 
       document.getElementById('mw-sim-tbody').innerHTML = weekList.map(x => {
         const xp = x.pred[activeModel];
+        const xpr = x.prob[activeModel];
         const xHit = xp === x.actual;
+        if (isUp) {
+          return `
+          <tr class="mw-row ${x.id === m.id ? 'selected-row' : ''}" onclick="selectMatchById(${x.id})">
+            <td>${x.home} vs ${x.away}</td>
+            <td>${tagHtml(xp)}</td>
+            <td style="font-family:var(--mono);">${(xpr[xp] * 100).toFixed(0)}%</td>
+            <td><span class="tag tag-d">${tr.upcomingBadge}</span></td>
+          </tr>
+        `;
+        }
         return `
         <tr class="mw-row ${x.id === m.id ? 'selected-row' : ''}" onclick="selectMatchById(${x.id})">
           <td>${x.home} vs ${x.away}</td>
@@ -1697,13 +1832,19 @@
       const m = curSeason().matches.find(x => x.id === Number(sq.dataset.mid));
       if (!m) return;
       const tr = t();
+      const s = curSeason();
       const pred = m.pred[activeModel];
       const isHit = pred === m.actual;
-      const scoreLine = revealActual ? `${m.hg}–${m.ag} (${m.actual})` : tr.ttScoreHidden;
+      const statusSpan = s.isUpcoming
+        ? `<span class="tt-hit">${tr.upcomingBadge}</span>`
+        : `<span class="${isHit ? 'tt-hit' : 'tt-miss'}">${isHit ? tr.hitWord : tr.missWord}</span>`;
+      const scoreLine = s.isUpcoming
+        ? tr.upcomingOutcome(m.date)
+        : (revealActual ? `${m.hg}–${m.ag} (${m.actual})` : tr.ttScoreHidden);
       sqTooltip.innerHTML = `
       <div class="tt-title">${m.home} vs ${m.away}</div>
       <div>${tr.mwShort(m.mw)} · ${m.date}</div>
-      <div>${tr.thPred}: <strong>${pred}</strong> · <span class="${isHit ? 'tt-hit' : 'tt-miss'}">${isHit ? tr.hitWord : tr.missWord}</span></div>
+      <div>${tr.thPred}: <strong>${pred}</strong> · ${statusSpan}</div>
       <div>${scoreLine}</div>
     `;
       sqTooltip.style.display = 'block';
@@ -1717,7 +1858,7 @@
     // Event wiring
     document.getElementById('model-tabs').addEventListener('click', e => {
       const btn = e.target.closest('.seg-btn');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       document.querySelectorAll('#model-tabs .seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeModel = btn.getAttribute('data-model');

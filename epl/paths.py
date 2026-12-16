@@ -12,5 +12,5 @@ WEB = ROOT / "web"
 
 
 def prepare_outputs():
-    for folder in (PROCESSED, FEATURES, AUDIT, WEB, *(RESULTS / v for v in ("v1", "v2", "v3", "v3a", "v3b"))):
+    for folder in (PROCESSED, FEATURES, AUDIT, WEB, *(RESULTS / v for v in ("v1", "v2", "v3"))):
         folder.mkdir(parents=True, exist_ok=True)

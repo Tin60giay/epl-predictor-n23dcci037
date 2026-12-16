@@ -46,10 +46,7 @@
         <button class="seg-btn" data-model="baseline">Baseline (40.8%)</button>
         <button class="seg-btn" data-model="v1">V1 · RF (47.4%)</button>
         <button class="seg-btn" data-model="v2">V2 · RF (54.2%)</button>
-        <button class="seg-btn" data-model="v3a">V3A · LR (54.2%)</button>
-        <button class="seg-btn active" data-model="v3b">V3B · RF (54.5%)</button>
-        <button class="seg-btn" data-model="v3b_lr">V3B · LR (54.5%)</button>
-        <button class="seg-btn" data-model="market">Bet365 (53.9%)</button>
+        <button class="seg-btn active" data-model="v3">V3 · LR (54.2%)</button>
       </div>
       <div class="filter-selects">
         <select id="club-filter" aria-label="Filter by club"></select>
@@ -74,7 +71,7 @@
 
       <!-- CENTER: GIANT DISPLAY NUMERAL -->
       <div class="center-stat">
-        <div class="stat-pct-tag" id="center-pct-tag">54.47% ACCURACY</div>
+        <div class="stat-pct-tag" id="center-pct-tag">54.21% ACCURACY</div>
         <div class="giant-num-wrap">
           <div class="giant-num" id="center-giant-num">0</div>
         </div>
@@ -94,7 +91,7 @@
         <div class="prob-bars-box">
           <div class="matrix-header">
             <span class="title" id="prob-match-title">Selected Match Probabilities</span>
-            <span class="meta" id="prob-model-tag">V3B · Random Forest</span>
+            <span class="meta" id="prob-model-tag">V3 · Logistic Regression</span>
           </div>
           <div class="prob-bars">
             <div class="p-col">
@@ -162,10 +159,6 @@
             <div class="out-label" id="txt-out-pred-lbl">Active Model Prediction</div>
             <div class="out-val" id="out-pred">—</div>
           </div>
-          <div class="out-box">
-            <div class="out-label" id="txt-out-mkt-lbl">Bet365 Opening Favorite</div>
-            <div class="out-val" id="out-mkt">—</div>
-          </div>
           <div class="out-box" id="out-actual-box">
             <div class="out-label" id="txt-out-act-lbl">Actual Outcome</div>
             <div class="out-val" id="out-actual">Hidden (Click Reveal)</div>
@@ -218,6 +211,93 @@
 
       </div>
 
+    </section>
+
+    <!-- FEATURE ENGINEERING EXPLORER (FIG. 03A) -->
+    <section class="panel feature-section anim-in delay-4" id="feature-explorer-panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="txt-fig03a">FIG. 03A · Feature Engineering Evolution (V1 &rarr; V2 &rarr; V3)</h2>
+          <div id="txt-feat-hint" style="font-size:12px; color:var(--muted); margin-top:3px;">
+            Hover any feature chip to inspect its exact pre-match formula and meaning. Active model tiers are highlighted.
+          </div>
+        </div>
+        <div class="feat-legend" id="feat-legend">
+          <span class="f-chip f-elo" id="leg-elo">Elo Rating</span>
+          <span class="f-chip f-diff" id="leg-diff">_diff (H - A)</span>
+          <span class="f-chip" id="leg-single">Single-Team</span>
+        </div>
+      </div>
+
+      <div class="feat-grid">
+        <div class="feat-tier" id="tier-v1">
+          <div class="feat-tier-head">
+            <span class="feat-tier-title" id="txt-t1-title">V1 · 8 Features (OpenFootball, 5-Match Form)</span>
+            <span class="feat-tier-sub" id="txt-t1-sub">Test RF: 47.37%</span>
+          </div>
+          <div class="feat-chips">
+            <span class="f-chip" data-feat="home_history_count">home_history_count</span>
+            <span class="f-chip" data-feat="home_points">home_points</span>
+            <span class="f-chip" data-feat="home_goals_for">home_goals_for</span>
+            <span class="f-chip" data-feat="home_goals_against">home_goals_against</span>
+            <span class="f-chip" data-feat="away_history_count">away_history_count</span>
+            <span class="f-chip" data-feat="away_points">away_points</span>
+            <span class="f-chip" data-feat="away_goals_for">away_goals_for</span>
+            <span class="f-chip" data-feat="away_goals_against">away_goals_against</span>
+          </div>
+        </div>
+
+        <div class="feat-tier" id="tier-v2">
+          <div class="feat-tier-head">
+            <span class="feat-tier-title" id="txt-t2-title">V2 · 20 Features (Pure Score Data + Elo &amp; 15-Match)</span>
+            <span class="feat-tier-sub" id="txt-t2-sub">Test RF: 54.21%</span>
+          </div>
+          <div class="feat-chips">
+            <span class="f-chip f-elo" data-feat="h_elo">h_elo</span>
+            <span class="f-chip f-elo" data-feat="a_elo">a_elo</span>
+            <span class="f-chip f-elo" data-feat="elo_diff">elo_diff</span>
+            <span class="f-chip f-elo" data-feat="elo_exp_h">elo_exp_h</span>
+            <span class="f-chip" data-feat="hp5">hp5</span>
+            <span class="f-chip" data-feat="ap5">ap5</span>
+            <span class="f-chip" data-feat="hgf5">hgf5</span>
+            <span class="f-chip" data-feat="hga5">hga5</span>
+            <span class="f-chip" data-feat="agf5">agf5</span>
+            <span class="f-chip" data-feat="aga5">aga5</span>
+            <span class="f-chip f-diff" data-feat="pts5_diff">pts5_diff</span>
+            <span class="f-chip f-diff" data-feat="gd5_diff">gd5_diff</span>
+            <span class="f-chip f-diff" data-feat="pts15_diff">pts15_diff</span>
+            <span class="f-chip f-diff" data-feat="gd15_diff">gd15_diff</span>
+            <span class="f-chip" data-feat="hh_p5">hh_p5</span>
+            <span class="f-chip" data-feat="aa_p5">aa_p5</span>
+            <span class="f-chip f-diff" data-feat="venue_pts5_diff">venue_pts5_diff</span>
+            <span class="f-chip f-diff" data-feat="sppg_diff">sppg_diff</span>
+            <span class="f-chip f-diff" data-feat="sgd_diff">sgd_diff</span>
+            <span class="f-chip f-diff" data-feat="rest_diff">rest_diff</span>
+          </div>
+        </div>
+
+        <div class="feat-tier" id="tier-v3">
+          <div class="feat-tier-head">
+            <span class="feat-tier-title" id="txt-t3a-title">V3 · +12 = 32 Features (football-data.co.uk Match Stats)</span>
+            <span class="feat-tier-sub" id="txt-t3a-sub">Test LR: 54.21%</span>
+          </div>
+          <div class="feat-chips">
+            <span class="f-chip f-diff" data-feat="shots5_diff">shots5_diff</span>
+            <span class="f-chip f-diff" data-feat="shots15_diff">shots15_diff</span>
+            <span class="f-chip" data-feat="h_sot5">h_sot5</span>
+            <span class="f-chip" data-feat="a_sot5">a_sot5</span>
+            <span class="f-chip f-diff" data-feat="sot5_diff">sot5_diff</span>
+            <span class="f-chip f-diff" data-feat="sot15_diff">sot15_diff</span>
+            <span class="f-chip f-diff" data-feat="sot_against15_diff">sot_against15_diff</span>
+            <span class="f-chip f-diff" data-feat="sot_net15_diff">sot_net15_diff</span>
+            <span class="f-chip f-diff" data-feat="sot_acc15_diff">sot_acc15_diff</span>
+            <span class="f-chip f-diff" data-feat="corners15_diff">corners15_diff</span>
+            <span class="f-chip f-diff" data-feat="fouls5_diff">fouls5_diff</span>
+            <span class="f-chip f-diff" data-feat="yellows5_diff">yellows5_diff</span>
+          </div>
+        </div>
+
+      </div>
     </section>
 
   </div>

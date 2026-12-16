@@ -1,9 +1,4 @@
-"""Version 3 Experiment: Enrich matches_clean.csv with football-data.co.uk match stats (Shots, SOT, Corners, Fouls, Cards) & opening market odds.
-Evaluates two clean branches side-by-side with strict zero data leakage:
-  - Branch 3A (stats_only): V2 Elo/Form + pre-match rolling match stats (NO betting odds)
-  - Branch 3B (with_odds): Branch 3A + overround-removed opening pre-match odds + MarketImplied baseline
-Leaves the V1 model, data/processed, and V2 outputs untouched.
-"""
+"""V3 adds historical match statistics to the V2 features."""
 from collections import defaultdict
 import hashlib
 import json
@@ -11,7 +6,6 @@ import urllib.request
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score, recall_score
 
 from .paths import FEATURES, PROCESSED, RESULTS, RAW, prepare_outputs
 from .v2 import evaluate_suite
@@ -110,7 +104,6 @@ def load_and_merge() -> pd.DataFrame:
     keep_cols = [
         "season", "home_team", "away_team", "fd_date", "FTHG", "FTAG", "FTR",
         "HS", "AS", "HST", "AST", "HC", "AC", "HF", "AF", "HY", "AY",
-        "B365H", "B365D", "B365A", "AvgH", "AvgD", "AvgA",
     ]
     merged = clean.merge(fd[keep_cols], on=["season", "home_team", "away_team"], how="left")
     assert len(merged) == 1900, f"Expected 1900 rows, got {len(merged)}"
@@ -120,13 +113,8 @@ def load_and_merge() -> pd.DataFrame:
     max_day_diff = (merged["match_date"] - merged["fd_date"]).abs().dt.days.max()
     assert max_day_diff <= 1, f"Unexpected date mismatch > 1 day: {max_day_diff}"
 
-    # Pre-match odds with clean Avg fallback if any B365 cell missing
-    for side in ["H", "D", "A"]:
-        merged[f"odd_{side}"] = merged[f"B365{side}"].fillna(merged[f"Avg{side}"])
-    assert merged[["odd_H", "odd_D", "odd_A"]].notna().all().all(), "Missing pre-match odds!"
-
     merged.to_csv(PROCESSED / "matches_enriched.csv", index=False)
-    print(f"Verified 1,900/1,900 exact merge (max date diff={max_day_diff} day(s), 0 missing stats/odds).")
+    print(f"Verified 1,900/1,900 exact merge (max date diff={max_day_diff} day(s), 0 missing match statistics).")
     return merged
 
 
@@ -197,11 +185,6 @@ def build_features_v3(df: pd.DataFrame):
             h_rest = (date - last_date[ht]).days if ht in last_date else np.nan
             a_rest = (date - last_date[at]).days if at in last_date else np.nan
 
-            # Pre-match opening market odds -> overround-removed implied probabilities
-            inv_h, inv_d, inv_a = 1.0 / r.odd_H, 1.0 / r.odd_D, 1.0 / r.odd_A
-            s_inv = inv_h + inv_d + inv_a
-            odd_pH, odd_pD, odd_pA = inv_h / s_inv, inv_d / s_inv, inv_a / s_inv
-
             def diff(x, y):
                 return (x - y) if not (np.isnan(x) or np.isnan(y)) else np.nan
 
@@ -223,7 +206,7 @@ def build_features_v3(df: pd.DataFrame):
                 "sppg_diff": diff(h_sppg, a_sppg),
                 "sgd_diff": diff(h_sgd, a_sgd),
                 "rest_diff": (min(h_rest, 14) - min(a_rest, 14)) if not (np.isnan(h_rest) or np.isnan(a_rest)) else np.nan,
-                # V3A stats_only features
+                # V3 match-statistics features
                 "h_sot5": h_sot5, "a_sot5": a_sot5,
                 "sot5_diff": diff(h_sot5, a_sot5),
                 "sot15_diff": diff(h_sot15, a_sot15),
@@ -235,11 +218,6 @@ def build_features_v3(df: pd.DataFrame):
                 "corners15_diff": diff(h_cor15, a_cor15),
                 "fouls5_diff": diff(h_foul5, a_foul5),
                 "yellows5_diff": diff(h_yel5, a_yel5),
-                # V3B market odds features
-                "odd_pH": odd_pH,
-                "odd_pD": odd_pD,
-                "odd_pA": odd_pA,
-                "odd_pH_minus_pA": odd_pH - odd_pA,
             })
 
             h, a = int(r.home_goals), int(r.away_goals)
@@ -273,47 +251,17 @@ def build_features_v3(df: pd.DataFrame):
     feat = pd.DataFrame(records)
     assert len(feat) == 1900
 
-    odds_cols = ["odd_pH", "odd_pD", "odd_pA", "odd_pH_minus_pA"]
     meta_cols = ["season", "match_date", "home_team", "away_team", "result"]
-    stats_only_cols = [c for c in feat.columns if c not in meta_cols + odds_cols]
-    with_odds_cols = [c for c in feat.columns if c not in meta_cols]
-    return feat, stats_only_cols, with_odds_cols
-
-
-def evaluate_market_implied(feat: pd.DataFrame):
-    test = feat[feat.season == "2024-25"].copy()
-    probs = test[["odd_pH", "odd_pD", "odd_pA"]].to_numpy()
-    pred = np.array(LABELS)[probs.argmax(axis=1)]
-    acc = accuracy_score(test["result"], pred)
-    f1 = f1_score(test["result"], pred, labels=LABELS, average="macro", zero_division=0)
-    rec = recall_score(test["result"], pred, labels=LABELS, average=None, zero_division=0)
-    return {
-        "model": "MarketImplied",
-        "chosen_params": "argmax(pH,pD,pA)",
-        "val_accuracy": float("nan"),
-        "val_macro_f1": float("nan"),
-        "test_accuracy": float(acc),
-        "test_macro_f1": float(f1),
-        "recall_H": float(rec[0]),
-        "recall_D": float(rec[1]),
-        "recall_A": float(rec[2]),
-    }
+    return feat, [c for c in feat.columns if c not in meta_cols]
 
 
 def main():
     prepare_outputs()
     merged = load_and_merge()
-    feat, stats_only_cols, with_odds_cols = build_features_v3(merged)
+    feat, feature_cols = build_features_v3(merged)
     feat.to_csv(FEATURES / "v3.csv", index=False)
 
-    print(f"\nRunning Branch 3A: stats_only ({len(stats_only_cols)} features, NO odds)...")
-    m_2a, u_2a = evaluate_suite(feat, stats_only_cols, RESULTS / "v3a")
-
-    print(f"\nRunning Branch 3B: with_odds ({len(with_odds_cols)} features, WITH opening B365/Avg odds)...")
-    m_2b, u_2b = evaluate_suite(feat, with_odds_cols, RESULTS / "v3b")
-    mkt = evaluate_market_implied(feat)
-    m_2b = pd.concat([m_2b, pd.DataFrame([mkt])], ignore_index=True)
-    m_2b.to_csv(RESULTS / "v3b" / "test_metrics.csv", index=False)
+    metrics, uncertainty = evaluate_suite(feat, feature_cols, RESULTS / "v3")
 
     def fmt_section(title, mdf, udf):
         out = [
@@ -339,25 +287,14 @@ def main():
         return out
 
     lines = [
-        "# Version 3 Experiment: football-data.co.uk Match Stats & Opening Pre-Match Odds",
+        "# Version 3 Experiment: football-data.co.uk Match Statistics",
         "",
-        "- Merged `matches_clean.csv` + `football-data.co.uk` (`2020-21`..`2024-25`): **1,900 / 1,900** exact match (`home_goals == FTHG`, `away_goals == FTAG`, 0 missing stats/odds).",
-        f"- Branch 3A (`stats_only`): {len(stats_only_cols)} pre-match features (Elo + form + Shots/SOT/Corners/Fouls/Yellows rolling).",
-        f"- Branch 3B (`with_odds`): {len(with_odds_cols)} pre-match features (Branch 3A + opening `B365` / `Avg` overround-removed implied probabilities).",
+        "- Merged `matches_clean.csv` + `football-data.co.uk` (`2020-21`..`2024-25`): **1,900 / 1,900** exact match (`home_goals == FTHG`, `away_goals == FTAG`, 0 missing match statistics).",
         "",
     ]
-    lines += fmt_section("Branch 3A: Pure Match Stats (No Betting Odds)", m_2a, u_2a)
-    lines += fmt_section("Branch 3B: Match Stats + Opening Pre-Match Odds", m_2b, u_2b)
+    lines += fmt_section("Test results and uncertainty", metrics, uncertainty)
     (EXP_DIR / "summary.md").write_text("\n".join(lines), encoding="utf-8")
 
-    print("\n=== BRANCH 3A (STATS ONLY, NO ODDS) ===")
-    print(m_2a.to_string(index=False))
-    print("\n=== BRANCH 3A BOOTSTRAP 95% CI ===")
-    print(u_2a.to_string(index=False))
-    print("\n=== BRANCH 3B (WITH OPENING ODDS) ===")
-    print(m_2b.to_string(index=False))
-    print("\n=== BRANCH 3B BOOTSTRAP 95% CI ===")
-    print(u_2b.to_string(index=False))
 
 
 if __name__ == "__main__":

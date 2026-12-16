@@ -23,7 +23,7 @@ OUT_JS = WEB / "demo_data.js"
 
 CLASSES = ["H", "D", "A"]
 SEASONS_TRAIN = ["2020-21", "2021-22", "2022-23"]
-ODDS_FREE_KEYS = ["baseline", "v1", "v2", "v3a"]
+MODEL_KEYS = ["baseline", "v1", "v2", "v3"]
 LIVE_URLS = {
     "2025-26": "https://www.football-data.co.uk/mmz4281/2526/E0.csv",
     "2026-27": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -74,15 +74,10 @@ def load_live_enriched(season: str, canonical_teams: set[str]) -> pd.DataFrame:
     df_s["away_goals"] = df_s["FTAG"].astype(int)
     df_s["result"] = df_s["FTR"].astype(str).str.strip()
     df_s["source_url"] = LIVE_URLS[season]
-    for side in ["H", "D", "A"]:
-        df_s[f"odd_{side}"] = df_s[f"B365{side}"].fillna(df_s[f"Avg{side}"])
-
     cols = [
         "season", "match_date", "home_team", "away_team", "home_goals", "away_goals",
         "source_url", "result", "fd_date", "FTHG", "FTAG", "FTR",
         "HS", "AS", "HST", "AST", "HC", "AC", "HF", "AF", "HY", "AY",
-        "B365H", "B365D", "B365A", "AvgH", "AvgD", "AvgA",
-        "odd_H", "odd_D", "odd_A",
     ]
     return df_s[cols]
 
@@ -115,7 +110,7 @@ def diff_val(x, y):
     return (x - y) if not (np.isnan(x) or np.isnan(y)) else np.nan
 
 
-def compute_match_record(ht, at, date, season, result, odd_h, odd_d, odd_a, state):
+def compute_match_record(ht, at, date, season, result, state):
     elo, hist_all, hist_home, hist_away, season_pts, last_date = state
     h_elo, a_elo = elo[ht], elo[at]
     exp_h = 1.0 / (1.0 + 10.0 ** ((a_elo - (h_elo + 65.0)) / 400.0))
@@ -149,14 +144,6 @@ def compute_match_record(ht, at, date, season, result, odd_h, odd_d, odd_a, stat
     h_rest = (date - last_date[ht]).days if ht in last_date else np.nan
     a_rest = (date - last_date[at]).days if at in last_date else np.nan
 
-    if odd_h is not None and odd_d is not None and odd_a is not None:
-        inv_h, inv_d, inv_a = 1.0 / odd_h, 1.0 / odd_d, 1.0 / odd_a
-        s_inv = inv_h + inv_d + inv_a
-        odd_pH, odd_pD, odd_pA = inv_h / s_inv, inv_d / s_inv, inv_a / s_inv
-        odd_diff = odd_pH - odd_pA
-    else:
-        odd_pH = odd_pD = odd_pA = odd_diff = np.nan
-
     rec = {
         "season": season,
         "match_date": date,
@@ -185,10 +172,6 @@ def compute_match_record(ht, at, date, season, result, odd_h, odd_d, odd_a, stat
         "corners15_diff": diff_val(h_cor15, a_cor15),
         "fouls5_diff": diff_val(h_foul5, a_foul5),
         "yellows5_diff": diff_val(h_yel5, a_yel5),
-        "odd_pH": odd_pH,
-        "odd_pD": odd_pD,
-        "odd_pA": odd_pA,
-        "odd_pH_minus_pA": odd_diff,
     }
     return rec, h_elo, a_elo, exp_h
 
@@ -223,7 +206,7 @@ def build_features_multi_season(df: pd.DataFrame):
 
             ht, at = r.home_team, r.away_team
             rec, h_elo, a_elo, exp_h = compute_match_record(
-                ht, at, date, r.season, r.result, r.odd_H, r.odd_D, r.odd_A, state
+                ht, at, date, r.season, r.result, state
             )
             records.append(rec)
 
@@ -258,11 +241,10 @@ def build_features_multi_season(df: pd.DataFrame):
     feat = pd.DataFrame(records)
     assert len(feat) == len(df)
 
-    odds_cols = ["odd_pH", "odd_pD", "odd_pA", "odd_pH_minus_pA"]
     meta_cols = ["season", "match_date", "home_team", "away_team", "result"]
-    stats_only_cols = [c for c in feat.columns if c not in meta_cols + odds_cols]
-    with_odds_cols = [c for c in feat.columns if c not in meta_cols]
-    return feat, stats_only_cols, with_odds_cols, state
+
+
+    return feat, [c for c in feat.columns if c not in meta_cols], state
 
 
 def match_payload(idx, mw, date_str, ht, at, hg, ag, actual, r, pred_dict, prob_dict):
@@ -284,16 +266,13 @@ def match_payload(idx, mw, date_str, ht, at, hg, ag, actual, r, pred_dict, prob_
             "gd15_diff": safe_num(r["gd15_diff"], 2),
             "sot_net15_diff": safe_num(r["sot_net15_diff"], 2),
             "rest_diff": safe_num(r["rest_diff"], 0),
-            "odd_pH": safe_num(r["odd_pH"], 3),
-            "odd_pD": safe_num(r["odd_pD"], 3),
-            "odd_pA": safe_num(r["odd_pA"], 3),
         },
         "pred": pred_dict,
         "prob": prob_dict,
     }
 
 
-def evaluate_season(season_name: str, f_v1_all: pd.DataFrame, f_v3_all: pd.DataFrame, enriched_all: pd.DataFrame, fitted_models: dict, v1_cols, v2_cols, v3a_cols, v3b_cols):
+def evaluate_season(season_name: str, f_v1_all: pd.DataFrame, f_v3_all: pd.DataFrame, enriched_all: pd.DataFrame, fitted_models: dict, v1_cols, v2_cols, v3_cols):
     te1 = f_v1_all[f_v1_all["season"] == season_name].reset_index(drop=True)
     te3 = f_v3_all[f_v3_all["season"] == season_name].reset_index(drop=True)
     enr = enriched_all[enriched_all["season"] == season_name].sort_values(
@@ -308,9 +287,7 @@ def evaluate_season(season_name: str, f_v1_all: pd.DataFrame, f_v3_all: pd.DataF
         "baseline": te1[v1_cols],
         "v1": te1[v1_cols],
         "v2": te3[v2_cols],
-        "v3a": te3[v3a_cols],
-        "v3b": te3[v3b_cols],
-        "v3b_lr": te3[v3b_cols],
+        "v3": te3[v3_cols],
     }
     y_true = te3["result"].values
 
@@ -331,23 +308,6 @@ def evaluate_season(season_name: str, f_v1_all: pd.DataFrame, f_v3_all: pd.DataF
             "total": int(len(y_true)),
         }
         print(f"  {key:10s}: {acc*100:.2f}% ({summary[key]['correct']}/{summary[key]['total']})")
-
-    mkt_lbl, mkt_prb = [], []
-    for _, r in te3.iterrows():
-        d = {"H": round(float(r["odd_pH"]), 4), "D": round(float(r["odd_pD"]), 4), "A": round(float(r["odd_pA"]), 4)}
-        mkt_prb.append(d)
-        mkt_lbl.append(max(CLASSES, key=lambda c: d[c]))
-    mkt_acc = float(np.mean(np.array(mkt_lbl) == y_true))
-    preds["market"] = mkt_lbl
-    probs["market"] = mkt_prb
-    summary["market"] = {
-        "label": "Bet365 Market",
-        "subtitle": "Opening implied odds argmax",
-        "accuracy": round(mkt_acc * 100, 2),
-        "correct": int(np.sum(np.array(mkt_lbl) == y_true)),
-        "total": int(len(y_true)),
-    }
-    print(f"  {'market':10s}: {mkt_acc*100:.2f}% ({summary['market']['correct']}/{summary['market']['total']})")
 
     matches = []
     for i in range(len(te3)):
@@ -373,7 +333,7 @@ def evaluate_season(season_name: str, f_v1_all: pd.DataFrame, f_v3_all: pd.DataF
     }
 
 
-def evaluate_upcoming_mw16(all_enriched, state, fitted_models, v1_cols, v2_cols, v3a_cols):
+def evaluate_upcoming_mw16(all_enriched, state, fitted_models, v1_cols, v2_cols, v3_cols):
     sched = json.loads((LIVE_DIR / "2026-27_schedule.json").read_text(encoding="utf-8"))
     mw16 = [
         m for m in sched["matches"]
@@ -404,12 +364,12 @@ def evaluate_upcoming_mw16(all_enriched, state, fitted_models, v1_cols, v2_cols,
     v1_combined = v1_proj.features(pd.concat([v1_hist, up_rows], ignore_index=True))
     te1_up = v1_combined[v1_combined["season"] == "2026-27-next"].sort_values(["match_date", "home_team"]).reset_index(drop=True)
 
-    # V2 / V3A features from frozen end-of-history state
+    # V2 / V3 features from frozen end-of-history state
     up_records = []
     for m in mw16:
         dt = pd.to_datetime(m["date"])
         rec, _, _, _ = compute_match_record(
-            m["team1"], m["team2"], dt, "2026-27-next", None, None, None, None, state
+            m["team1"], m["team2"], dt, "2026-27-next", None, state
         )
         up_records.append(rec)
     te3_up = pd.DataFrame(up_records)
@@ -420,12 +380,12 @@ def evaluate_upcoming_mw16(all_enriched, state, fitted_models, v1_cols, v2_cols,
         "baseline": te1_up[v1_cols],
         "v1": te1_up[v1_cols],
         "v2": te3_up[v2_cols],
-        "v3a": te3_up[v3a_cols],
+        "v3": te3_up[v3_cols],
     }
 
     preds, probs, summary = {}, {}, {}
-    print("\n=== Upcoming Matchweek 16 (2026-12-19, 10 fixtures, odds-free models) ===")
-    for key in ODDS_FREE_KEYS:
+    print("\n=== Upcoming Matchweek 16 (2026-12-19, 10 fixtures) ===")
+    for key in MODEL_KEYS:
         label, subtitle, pipe = fitted_models[key]
         Xte = X_map[key]
         p_lbl = list(pipe.predict(Xte))
@@ -443,27 +403,15 @@ def evaluate_upcoming_mw16(all_enriched, state, fitted_models, v1_cols, v2_cols,
         }
         print(f"  {key:10s}: H={summary[key]['predH']} D={summary[key]['predD']} A={summary[key]['predA']}")
 
-    for key in ["v3b", "v3b_lr", "market"]:
-        summary[key] = {
-            "label": fitted_models[key][0] if key in fitted_models else "Bet365 Market",
-            "subtitle": "Unavailable (no pre-match odds yet)",
-            "accuracy": None,
-            "total": len(mw16),
-            "unavailable": True,
-        }
-
     matches = []
     for i, m in enumerate(mw16):
         r = te3_up.iloc[i]
-        pred_d = {k: preds[k][i] for k in ODDS_FREE_KEYS}
-        prob_d = {k: probs[k][i] for k in ODDS_FREE_KEYS}
-        for k in ["v3b", "v3b_lr", "market"]:
-            pred_d[k] = None
-            prob_d[k] = None
+        pred_d = {k: preds[k][i] for k in MODEL_KEYS}
+        prob_d = {k: probs[k][i] for k in MODEL_KEYS}
         matches.append(match_payload(
             i, 16, str(m["date"]), m["team1"], m["team2"], None, None, None, r, pred_d, prob_d
         ))
-        print(f"  MW16 {matches[-1]['home']} vs {matches[-1]['away']}: V2={pred_d['v2']} ({prob_d['v2'][pred_d['v2']]*100:.0f}%) | V3A={pred_d['v3a']} ({prob_d['v3a'][pred_d['v3a']]*100:.0f}%)")
+        print(f"  MW16 {matches[-1]['home']} vs {matches[-1]['away']}: V2={pred_d['v2']} ({prob_d['v2'][pred_d['v2']]*100:.0f}%) | V3={pred_d['v3']} ({prob_d['v3'][pred_d['v3']]*100:.0f}%)")
 
     return {
         "season": "2026-27 · MW 16",
@@ -495,7 +443,7 @@ def main():
     f_v1_all = v1_proj.features(v1_input)
     v1_cols = [c for c in f_v1_all.columns if c.startswith(("home_", "away_")) and c not in ("home_team", "away_team")]
 
-    f_v3_all, v3a_cols, v3b_cols, end_state = build_features_multi_season(all_enriched)
+    f_v3_all, v3_cols, end_state = build_features_multi_season(all_enriched)
     f_v2_ref = pd.read_csv(FEATURES / "v2.csv")
     meta_cols = ["season", "match_date", "home_team", "away_team", "result"]
     v2_cols = [c for c in f_v2_ref.columns if c not in meta_cols]
@@ -524,23 +472,11 @@ def main():
             make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(n_estimators=300, max_depth=4, min_samples_leaf=20, random_state=37, n_jobs=1)),
             tr3[v2_cols], tr3["result"],
         ),
-        "v3a": (
-            "V3A · Logistic Reg",
-            "32 features (+ match stats, no odds)",
+        "v3": (
+            "V3 · Logistic Reg",
+            "32 features (+ match stats)",
             make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=0.05, max_iter=2000, random_state=37)),
-            tr3[v3a_cols], tr3["result"],
-        ),
-        "v3b": (
-            "V3B · Random Forest",
-            "36 features (+ Bet365 opening odds)",
-            make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(n_estimators=300, max_depth=3, min_samples_leaf=10, random_state=37, n_jobs=1)),
-            tr3[v3b_cols], tr3["result"],
-        ),
-        "v3b_lr": (
-            "V3B · Logistic Reg",
-            "36 features (+ Bet365 opening odds)",
-            make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=1.0, max_iter=2000, random_state=37)),
-            tr3[v3b_cols], tr3["result"],
+            tr3[v3_cols], tr3["result"],
         ),
     }
 
@@ -549,18 +485,15 @@ def main():
         pipe.fit(Xtr, ytr)
         fitted_models[key] = (label, subtitle, pipe)
 
-    s_2425 = evaluate_season("2024-25", f_v1_all, f_v3_all, all_enriched, fitted_models, v1_cols, v2_cols, v3a_cols, v3b_cols)
-    s_2627 = evaluate_season("2026-27", f_v1_all, f_v3_all, all_enriched, fitted_models, v1_cols, v2_cols, v3a_cols, v3b_cols)
-    s_mw16 = evaluate_upcoming_mw16(all_enriched, end_state, fitted_models, v1_cols, v2_cols, v3a_cols)
+    s_2425 = evaluate_season("2024-25", f_v1_all, f_v3_all, all_enriched, fitted_models, v1_cols, v2_cols, v3_cols)
+    s_2627 = evaluate_season("2026-27", f_v1_all, f_v3_all, all_enriched, fitted_models, v1_cols, v2_cols, v3_cols)
+    s_mw16 = evaluate_upcoming_mw16(all_enriched, end_state, fitted_models, v1_cols, v2_cols, v3_cols)
 
     # Assert exact 2024-25 benchmark accuracies unchanged
     assert s_2425["summary"]["baseline"]["accuracy"] == 40.79
     assert s_2425["summary"]["v1"]["accuracy"] == 47.37
     assert s_2425["summary"]["v2"]["accuracy"] == 54.21
-    assert s_2425["summary"]["v3a"]["accuracy"] == 54.21
-    assert s_2425["summary"]["v3b"]["accuracy"] == 54.47
-    assert s_2425["summary"]["v3b_lr"]["accuracy"] == 54.47
-    assert s_2425["summary"]["market"]["accuracy"] == 53.95
+    assert s_2425["summary"]["v3"]["accuracy"] == 54.21
 
     payload = {
         "defaultSeason": "2024-25",

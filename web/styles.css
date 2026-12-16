@@ -723,7 +723,7 @@ select,
 
 .outcome-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -875,7 +875,109 @@ tr.active-model-row {
   font-weight: 700;
 }
 
+#sq-tooltip .tt-formula {
+  color: #00E082;
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+
+#sq-tooltip .tt-desc {
+  font-family: var(--sans);
+  color: #F3ECFA;
+  font-size: 11.5px;
+}
+
+/* Feature Engineering Explorer (FIG. 03A) */
+.feature-section {
+  margin-top: 24px;
+}
+
+.feat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.feat-tier {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 14px 16px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.feat-tier.tier-active {
+  border-color: var(--ink);
+  background: #F3ECFA;
+}
+
+.feat-tier-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.feat-tier-title {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.feat-tier-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.feat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.f-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: help;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.f-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.f-chip.f-elo {
+  background: #EFE4FA;
+  border-color: #9D6BCE;
+  color: var(--ink);
+}
+
+.f-chip.f-diff {
+  background: #DCFCE7;
+  border-color: #00B865;
+  color: #065F46;
+}
+
+
 @media (max-width: 980px) {
+  .feat-grid {
+    grid-template-columns: 1fr;
+  }
   .topbar-right {
     width: 100%;
     align-items: flex-end;

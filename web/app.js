@@ -5,7 +5,7 @@ if (!D) {
 
 let activeLang = 'en';
 let activeSeason = D.defaultSeason || '2024-25';
-let activeModel = 'v3b';
+let activeModel = 'v3';
 let filterClub = 'ALL';
 let filterMW = 'ALL';
 function curSeason() { return D.seasons[activeSeason]; }
@@ -20,7 +20,7 @@ const animState = {
   rafProb: null
 };
 
-const MODEL_ORDER = ['baseline', 'v1', 'v2', 'v3a', 'v3b', 'v3b_lr', 'market'];
+const MODEL_ORDER = ['baseline', 'v1', 'v2', 'v3'];
 
 const I18N = {
   en: {
@@ -30,7 +30,7 @@ const I18N = {
       ? 'TRAIN: 2020–23 (1,140) · VAL: 2023–24 (380) · TEST: 2024–25 (380)'
       : s === '2026-27'
         ? `FROZEN MODEL (TRAIN 2020–23) · LIVE DEMO 2026–27 (150 played, up to ${curSeason().lastDate}) · NO RETRAINING`
-        : `FROZEN ODDS-FREE MODELS (TRAIN 2020–23) · UPCOMING MW 16 FORECAST (${curSeason().lastDate})`,
+        : `FROZEN MODELS (TRAIN 2020–23) · UPCOMING MW 16 FORECAST (${curSeason().lastDate})`,
     seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Live (150)', '2026-27-next': 'MW 16 Upcoming (10)' },
     allClubs: n => `All 20 Clubs (${n})`,
     allMWs: w => `All ${w} Matchweeks`,
@@ -51,7 +51,7 @@ const I18N = {
       ? `of <strong>${total}</strong> unseen 2024–25 matches predicted accurately by <strong>${modelLbl}</strong>.`
       : s === '2026-27'
         ? `of <strong>${total}</strong> live 2026–27 matches predicted accurately by frozen <strong>${modelLbl}</strong>.`
-        : `upcoming MW 16 fixtures forecasted by frozen <strong>${modelLbl}</strong> (odds-free).`,
+        : `upcoming MW 16 fixtures forecasted by frozen <strong>${modelLbl}</strong>.`,
     wHome: n => `Correct Home (${n})`,
     wOther: n => `Correct Away/Draw (${n})`,
     wMiss: n => `Missed (${n})`,
@@ -62,7 +62,6 @@ const I18N = {
     matrixMeta: (h, m) => `${h} hit (green) · ${m} miss (plum)`,
     matrixMetaUp: (ph, pa, pd) => `Pred: ${ph} Home · ${pa} Away · ${pd} Draw`,
     upcomingBadge: 'UPCOMING',
-    naNoOdds: 'N/A (No odds)',
     upcomingOutcome: d => `Scheduled (${d})`,
     mwProbCol: 'Top Prob',
     lblH: 'HOME (H)',
@@ -79,7 +78,6 @@ const I18N = {
     roleAway: 'Away',
     preElo: v => `Pre-match Elo: ${v}`,
     outPredLbl: 'Active Model Prediction',
-    outMktLbl: 'Bet365 Opening Favorite',
     outActLbl: 'Actual Outcome',
     hiddenScore: 'Hidden (Click Reveal)',
     hitWord: 'HIT',
@@ -87,7 +85,7 @@ const I18N = {
     ctxHead: 'AUTO-COMPUTED ZERO-LEAKAGE PRE-MATCH INDICATORS',
     ctxLabels: [
       'Elo Diff (H-A)', '5-Match Form (H / A)', '15-Match GD Diff', 'SOT Net 15 Diff',
-      'Rest Days Diff', 'Bet365 P(Home)', 'Bet365 P(Draw)', 'Bet365 P(Away)'
+      'Rest Days Diff'
     ],
     crossHead: 'CROSS-MODEL CONSENSUS ON THIS FIXTURE',
     thModel: 'Model',
@@ -105,21 +103,24 @@ const I18N = {
       baseline: 'Majority Baseline',
       v1: 'V1 · Random Forest',
       v2: 'V2 · Random Forest',
-      v3a: 'V3A · Logistic Reg',
-      v3b: 'V3B · Random Forest',
-      v3b_lr: 'V3B · Logistic Reg',
-      market: 'Bet365 Market'
+      v3: 'V3 · Logistic Reg',
     },
     tabPrefixes: {
       baseline: 'Baseline',
       v1: 'V1 · RF',
       v2: 'V2 · RF',
-      v3a: 'V3A · LR',
-      v3b: 'V3B · RF',
-      v3b_lr: 'V3B · LR',
-      market: 'Bet365'
+      v3: 'V3 · LR',
     },
-    ttScoreHidden: 'Score hidden (Reveal OFF)'
+    ttScoreHidden: 'Score hidden (Reveal OFF)',
+    fig03a: 'FIG. 03A · Feature Engineering Evolution (V1 → V2 → V3)',
+    featHint: 'Hover any feature chip to inspect its exact pre-match formula and meaning. Active model tiers are highlighted.',
+    legElo: 'Elo Rating',
+    legDiff: '_diff (Home - Away)',
+    legSingle: 'Single-Team',
+    t1Title: 'V1 · 8 Features (OpenFootball, 5-Match Form)',
+    t2Title: 'V2 · 20 Features (Pure Score Data + Elo & 15-Match)',
+    t3aTitle: 'V3 · +12 = 32 Features (football-data.co.uk Match Stats)',
+    formulaLbl: 'Formula'
   },
   vi: {
     eyebrow: 'NHẬP MÔN KHOA HỌC DỮ LIỆU · NHÓM N23DCCI037 · INTERACTIVE DATA DASHBOARD',
@@ -128,7 +129,7 @@ const I18N = {
       ? 'TRAIN: 2020–23 (1.140) · VAL: 2023–24 (380) · TEST: 2024–25 (380)'
       : s === '2026-27'
         ? `MÔ HÌNH KHÓA TỪ TRAIN 2020–23 · DEMO MÙA HIỆN TẠI 2026–27 (150 trận tới ${curSeason().lastDate}) · KHÔNG TRAIN LẠI`
-        : `MÔ HÌNH KHÔNG DÙNG KÈO (TRAIN 2020–23) · DỰ ĐOÁN VÒNG 16 SẮP ĐÁ (${curSeason().lastDate})`,
+        : `MÔ HÌNH ĐÃ HUẤN LUYỆN (TRAIN 2020–23) · DỰ ĐOÁN VÒNG 16 SẮP ĐÁ (${curSeason().lastDate})`,
     seasonTabs: { '2024-25': '2024–25 Test (380)', '2026-27': '2026–27 Hiện tại (150)', '2026-27-next': 'Vòng 16 Sắp đá (10)' },
     allClubs: n => `Tất cả 20 CLB (${n})`,
     allMWs: w => `Tất cả ${w} vòng đấu`,
@@ -149,7 +150,7 @@ const I18N = {
       ? `trên <strong>${total}</strong> trận mùa 2024–25 được dự đoán đúng bởi <strong>${modelLbl}</strong>.`
       : s === '2026-27'
         ? `trên <strong>${total}</strong> trận mùa 2026–27 được dự đoán đúng bởi mô hình giữ nguyên <strong>${modelLbl}</strong>.`
-        : `trận Vòng 16 sắp tới được dự đoán trước bởi <strong>${modelLbl}</strong> (không cần kèo).`,
+        : `trận Vòng 16 sắp tới được dự đoán trước bởi <strong>${modelLbl}</strong>.`,
     wHome: n => `Đúng Chủ nhà (${n})`,
     wOther: n => `Đúng Khách/Hòa (${n})`,
     wMiss: n => `Đoán sai (${n})`,
@@ -160,7 +161,6 @@ const I18N = {
     matrixMeta: (h, m) => `${h} đúng (xanh) · ${m} sai (tím đậm)`,
     matrixMetaUp: (ph, pa, pd) => `Dự đoán: ${ph} Chủ nhà · ${pa} Khách · ${pd} Hòa`,
     upcomingBadge: 'CHƯA ĐÁ',
-    naNoOdds: 'Chưa có kèo',
     upcomingOutcome: d => `Lịch đá (${d})`,
     mwProbCol: 'Độ tự tin',
     lblH: 'CHỦ NHÀ (H)',
@@ -177,7 +177,6 @@ const I18N = {
     roleAway: 'Đội khách',
     preElo: v => `Elo trước trận: ${v}`,
     outPredLbl: 'Mô hình đang chọn dự đoán',
-    outMktLbl: 'Kèo mở Bet365 nghiêng về',
     outActLbl: 'Kết quả thực tế',
     hiddenScore: 'Đang ẩn (Bấm Hiện tỷ số)',
     hitWord: 'ĐÚNG',
@@ -185,7 +184,7 @@ const I18N = {
     ctxHead: 'CHỈ SỐ TRƯỚC GIỜ BÓNG LĂN TỰ TÍNH KHÔNG RÒ RỈ',
     ctxLabels: [
       'Hiệu số Elo (H-A)', 'Phong độ 5 trận (H / A)', 'Hiệu số bàn 15 trận', 'Sút trúng đích ròng 15T',
-      'Chênh ngày nghỉ', 'Bet365 P(Chủ nhà)', 'Bet365 P(Hòa)', 'Bet365 P(Khách)'
+      'Chênh ngày nghỉ'
     ],
     crossHead: 'ĐỐI CHIẾU CÙNG LÚC 7 MÔ HÌNH TRÊN TRẬN NÀY',
     thModel: 'Mô hình',
@@ -203,22 +202,68 @@ const I18N = {
       baseline: 'Baseline (Luôn đoán H)',
       v1: 'V1 · Random Forest',
       v2: 'V2 · Random Forest',
-      v3a: 'V3A · Logistic Reg',
-      v3b: 'V3B · Random Forest',
-      v3b_lr: 'V3B · Logistic Reg',
-      market: 'Kèo mở Bet365'
+      v3: 'V3 · Logistic Reg',
     },
     tabPrefixes: {
       baseline: 'Baseline',
       v1: 'V1 · RF',
       v2: 'V2 · RF',
-      v3a: 'V3A · LR',
-      v3b: 'V3B · RF',
-      v3b_lr: 'V3B · LR',
-      market: 'Bet365'
+      v3: 'V3 · LR',
     },
-    ttScoreHidden: 'Đang ẩn tỷ số (Bấm Hiện tỷ số để xem)'
+    ttScoreHidden: 'Đang ẩn tỷ số (Bấm Hiện tỷ số để xem)',
+    fig03a: 'FIG. 03A · Tiến hóa Bộ Đặc trưng (V1 → V2 → V3)',
+    featHint: 'Di chuột vào từng biến để xem công thức tính trước giờ bóng lăn và ý nghĩa. Các tầng mô hình đang dùng được tô nổi.',
+    legElo: 'Chỉ số Elo',
+    legDiff: 'Hiệu số _diff (H - A)',
+    legSingle: 'Chỉ số riêng 1 đội',
+    t1Title: 'V1 · 8 biến (OpenFootball, phong độ 5 trận)',
+    t2Title: 'V2 · 20 biến (Thuần tỷ số gốc + Elo & 15 trận)',
+    t3aTitle: 'V3 · +12 = 32 biến (Thống kê trận từ football-data.co.uk)',
+    formulaLbl: 'Cách tính'
   }
+};
+
+const FEAT_DOCS = {
+  home_history_count: { f: 'len(history[home][-5:]) ∈ [0..5]', en: 'Prior matches played by Home team (capped at 5). Equals 0 on Matchday 1, creating early-season NaNs.', vi: 'Số trận quá khứ của đội nhà (tối đa 5). Bằng 0 ở vòng mở màn nên sinh ra ô NaN.' },
+  away_history_count: { f: 'len(history[away][-5:]) ∈ [0..5]', en: 'Prior matches played by Away team (capped at 5).', vi: 'Số trận quá khứ của đội khách (tối đa 5).' },
+  home_points: { f: 'mean(pts_last_5) ∈ [0..3]', en: 'Home team average points per match over up to 5 prior matches (Win=3, Draw=1, Loss=0).', vi: 'Trung bình điểm/trận của đội nhà trong tối đa 5 trận gần nhất (Thắng=3, Hòa=1, Thua=0).' },
+  away_points: { f: 'mean(pts_last_5) ∈ [0..3]', en: 'Away team average points per match over up to 5 prior matches.', vi: 'Trung bình điểm/trận của đội khách trong tối đa 5 trận gần nhất.' },
+  home_goals_for: { f: 'mean(gf_last_5)', en: 'Home team average goals scored over its last 5 matches.', vi: 'Trung bình số bàn thắng đội nhà ghi được trong 5 trận gần nhất.' },
+  home_goals_against: { f: 'mean(ga_last_5)', en: 'Home team average goals conceded over its last 5 matches.', vi: 'Trung bình số bàn thua đội nhà phải nhận trong 5 trận gần nhất.' },
+  away_goals_for: { f: 'mean(gf_last_5)', en: 'Away team average goals scored over its last 5 matches.', vi: 'Trung bình số bàn thắng đội khách ghi được trong 5 trận gần nhất.' },
+  away_goals_against: { f: 'mean(ga_last_5)', en: 'Away team average goals conceded over its last 5 matches.', vi: 'Trung bình số bàn thua đội khách phải nhận trong 5 trận gần nhất.' },
+  h_elo: { f: 'Init 1500, K=24, 25% inter-season regression', en: 'Home team pre-match Elo rating accumulated across seasons (updated end-of-day only).', vi: 'Điểm sức mạnh Elo tích lũy của đội nhà tính đến trước ngày thi đấu.' },
+  a_elo: { f: 'Init 1500, K=24, 25% inter-season regression', en: 'Away team pre-match Elo rating accumulated across seasons.', vi: 'Điểm sức mạnh Elo tích lũy của đội khách tính đến trước ngày thi đấu.' },
+  elo_diff: { f: 'h_elo - a_elo', en: 'Top #1 Feature Importance (0.177 in V2 RF)! Lets decision trees split the diagonal strength boundary in 1 cut.', vi: 'Top #1 Feature Importance (0,177 ở V2 RF)! Giúp cây cắt ranh giới sức mạnh chỉ bằng 1 nhát cắt.' },
+  elo_exp_h: { f: '1 / (1 + 10^((a_elo - (h_elo + 65)) / 400))', en: 'Top #2 Feature Importance (0.136)! Expected Home score including +65 home-advantage boost.', vi: 'Top #2 Feature Importance (0,136)! Điểm kỳ vọng của đội nhà (cộng +65 lợi thế sân nhà).' },
+  hp5: { f: 'mean(pts_last_5_home)', en: 'Home team 5-match rolling points per game (equivalent to home_points in V1).', vi: 'Trung bình điểm 5 trận gần nhất của đội nhà (tương đương home_points ở V1).' },
+  ap5: { f: 'mean(pts_last_5_away)', en: 'Away team 5-match rolling points per game.', vi: 'Trung bình điểm 5 trận gần nhất của đội khách.' },
+  hgf5: { f: 'mean(gf_last_5_home)', en: 'Home team 5-match rolling goals scored.', vi: 'Trung bình bàn thắng 5 trận gần nhất của đội nhà.' },
+  hga5: { f: 'mean(ga_last_5_home)', en: 'Home team 5-match rolling goals conceded.', vi: 'Trung bình bàn thua 5 trận gần nhất của đội nhà.' },
+  agf5: { f: 'mean(gf_last_5_away)', en: 'Away team 5-match rolling goals scored.', vi: 'Trung bình bàn thắng 5 trận gần nhất của đội khách.' },
+  aga5: { f: 'mean(ga_last_5_away)', en: 'Away team 5-match rolling goals conceded.', vi: 'Trung bình bàn thua 5 trận gần nhất của đội khách.' },
+  pts5_diff: { f: 'hp5 - ap5', en: '5-match short-term points-per-game gap (Home minus Away).', vi: 'Chênh lệch phong độ điểm 5 trận gần nhất giữa đội nhà và đội khách.' },
+  gd5_diff: { f: '(hgf5 - hga5) - (agf5 - aga5)', en: '5-match goal-difference gap per match.', vi: 'Chênh lệch hiệu số bàn thắng bại trung bình 5 trận gần nhất.' },
+  pts15_diff: { f: 'hp15 - ap15', en: '15-match long-term points-per-game gap (smoother and less noisy than 5 matches).', vi: 'Chênh lệch điểm 15 trận gần nhất (ổn định, ít nhiễu hơn 5 trận).' },
+  gd15_diff: { f: 'h_gd15 - a_gd15', en: 'Top #3 Feature Importance (0.093)! 15-match goal-difference gap per match.', vi: 'Top #3 Feature Importance (0,093)! Chênh lệch hiệu số bàn thắng bại 15 trận gần nhất.' },
+  hh_p5: { f: 'mean(pts_last_5_at_HOME)', en: 'Home team average points in its last 5 HOME-only matches.', vi: 'TB điểm 5 trận SÂN NHÀ gần nhất của đội chủ nhà.' },
+  aa_p5: { f: 'mean(pts_last_5_at_AWAY)', en: 'Away team average points in its last 5 AWAY-only matches.', vi: 'TB điểm 5 trận SÂN KHÁCH gần nhất của đội khách.' },
+  venue_pts5_diff: { f: 'hh_p5 - aa_p5', en: 'Venue-specific form gap: Home-at-home vs Away-at-away.', vi: 'Chênh lệch phong độ chuyên biệt theo sân nhà của chủ nhà vs sân khách của đội khách.' },
+  sppg_diff: { f: 'h_season_ppg - a_season_ppg', en: 'Top #4 Feature Importance (0.090)! Season-to-date cumulative points-per-game gap.', vi: 'Top #4 Feature Importance (0,090)! Chênh lệch điểm/trận lũy kế từ đầu mùa giải.' },
+  sgd_diff: { f: 'h_season_gd - a_season_gd', en: 'Top #5 Feature Importance (0.090)! Season-to-date cumulative goal-difference gap.', vi: 'Top #5 Feature Importance (0,090)! Chênh lệch hiệu số bàn/trận lũy kế từ đầu mùa giải.' },
+  rest_diff: { f: 'min(h_rest, 14) - min(a_rest, 14)', en: 'Rest-days gap since last match, capped at 14 days to avoid international-break distortion.', vi: 'Chênh lệch số ngày nghỉ từ trận trước (chặn trần 14 ngày để tránh nhiễu đợt FIFA).' },
+  shots5_diff: { f: 'h_shots5 - a_shots5', en: '5-match rolling total shots gap per match.', vi: 'Chênh lệch số cú sút trung bình 5 trận gần nhất.' },
+  shots15_diff: { f: 'h_shots15 - a_shots15', en: '15-match rolling total shots gap (measures sustained attacking pressure).', vi: 'Chênh lệch số cú sút trung bình 15 trận gần nhất (đo áp lực tấn công dài hạn).' },
+  h_sot5: { f: 'mean(HST_last_5)', en: 'Home team 5-match rolling Shots on Target.', vi: 'Số cú sút trúng đích trung bình 5 trận gần nhất của đội nhà.' },
+  a_sot5: { f: 'mean(AST_last_5)', en: 'Away team 5-match rolling Shots on Target.', vi: 'Số cú sút trúng đích trung bình 5 trận gần nhất của đội khách.' },
+  sot5_diff: { f: 'h_sot5 - a_sot5', en: '5-match rolling Shots on Target gap.', vi: 'Chênh lệch số cú sút trúng đích trung bình 5 trận gần nhất.' },
+  sot15_diff: { f: 'h_sot15 - a_sot15', en: '15-match rolling Shots on Target gap.', vi: 'Chênh lệch số cú sút trúng đích trung bình 15 trận gần nhất.' },
+  sot_against15_diff: { f: 'h_sot_conceded15 - a_sot_conceded15', en: '15-match rolling Shots on Target conceded gap (defensive vulnerability).', vi: 'Chênh lệch số cú sút trúng đích PHẢI NHẬN trong 15 trận (đo độ hở hàng thủ).' },
+  sot_net15_diff: { f: '(h_sot15 - h_sota15) - (a_sot15 - a_sota15)', en: '15-match net Shots on Target dominance gap (created minus conceded).', vi: 'Chênh lệch hiệu số sút trúng đích ròng (tạo ra - phải nhận) trong 15 trận.' },
+  sot_acc15_diff: { f: '(h_sot15/h_shots15) - (a_sot15/a_shots15)', en: '15-match shot-accuracy ratio gap (clinical finishing quality).', vi: 'Chênh lệch tỷ lệ dứt điểm trúng đích (SOT / tổng cú sút) trong 15 trận.' },
+  corners15_diff: { f: 'h_corners15 - a_corners15', en: '15-match rolling corner kicks gap.', vi: 'Chênh lệch số quả phạt góc trung bình 15 trận gần nhất.' },
+  fouls5_diff: { f: 'h_fouls5 - a_fouls5', en: '5-match rolling fouls committed gap.', vi: 'Chênh lệch số lần phạm lỗi trung bình 5 trận gần nhất.' },
+  yellows5_diff: { f: 'h_yellows5 - a_yellows5', en: '5-match rolling yellow cards gap.', vi: 'Chênh lệch số thẻ vàng trung bình 5 trận gần nhất.' },
 };
 
 function t() { return I18N[activeLang]; }
@@ -322,9 +367,6 @@ function rebuildStaticDropdowns() {
 function applyStaticI18n() {
   const tr = t();
   const s = curSeason();
-  if (s.isUpcoming && ['v3b', 'v3b_lr', 'market'].includes(activeModel)) {
-    activeModel = 'v2';
-  }
   document.documentElement.lang = activeLang;
   document.getElementById('source-link').textContent = activeLang === 'vi' ? 'Mã nguồn và dữ liệu' : 'Code & data';
   document.getElementById('txt-eyebrow').textContent = tr.eyebrow;
@@ -343,7 +385,6 @@ function applyStaticI18n() {
   document.getElementById('txt-role-home').textContent = tr.roleHome;
   document.getElementById('txt-role-away').textContent = tr.roleAway;
   document.getElementById('txt-out-pred-lbl').textContent = tr.outPredLbl;
-  document.getElementById('txt-out-mkt-lbl').textContent = tr.outMktLbl;
   document.getElementById('txt-out-act-lbl').textContent = tr.outActLbl;
   document.getElementById('txt-ctx-head').textContent = tr.ctxHead;
   document.getElementById('txt-cross-head').textContent = tr.crossHead;
@@ -355,6 +396,15 @@ function applyStaticI18n() {
   document.getElementById('th-mw-pred').textContent = tr.thPred;
   document.getElementById('th-mw-act').textContent = s.isUpcoming ? tr.mwProbCol : tr.thActual;
   document.getElementById('th-mw-hit').textContent = s.isUpcoming ? tr.thStatus : tr.thHit;
+  document.getElementById('txt-fig03a').textContent = tr.fig03a;
+  document.getElementById('txt-feat-hint').textContent = tr.featHint;
+  document.getElementById('leg-elo').textContent = tr.legElo;
+  document.getElementById('leg-diff').textContent = tr.legDiff;
+  document.getElementById('leg-single').textContent = tr.legSingle;
+  document.getElementById('txt-t1-title').textContent = tr.t1Title;
+  document.getElementById('txt-t2-title').textContent = tr.t2Title;
+  document.getElementById('txt-t3a-title').textContent = tr.t3aTitle;
+  updateFeatureTierHighlight();
 
   document.querySelectorAll('#season-tabs .seg-btn').forEach(btn => {
     const sn = btn.getAttribute('data-season');
@@ -535,11 +585,7 @@ function renderSelectedMatch(animateBars = true) {
 
   // Outcome strip
   const predCode = m.pred[activeModel];
-  const mktCode = m.pred.market;
   document.getElementById('out-pred').innerHTML = `${tagHtml(predCode)} ${tr.outcomes[predCode]}`;
-  document.getElementById('out-mkt').innerHTML = mktCode
-    ? `${tagHtml(mktCode)} ${(m.prob.market[mktCode] * 100).toFixed(0)}%`
-    : `<span style="color:var(--muted);">${tr.naNoOdds}</span>`;
 
   const actBox = document.getElementById('out-actual-box');
   const actEl = document.getElementById('out-actual');
@@ -569,9 +615,6 @@ function renderSelectedMatch(animateBars = true) {
     m.ctx.gd15_diff ?? '—',
     m.ctx.sot_net15_diff ?? '—',
     m.ctx.rest_diff ?? '—',
-    m.ctx.odd_pH != null ? (m.ctx.odd_pH * 100).toFixed(1) + '%' : '—',
-    m.ctx.odd_pD != null ? (m.ctx.odd_pD * 100).toFixed(1) + '%' : '—',
-    m.ctx.odd_pA != null ? (m.ctx.odd_pA * 100).toFixed(1) + '%' : '—'
   ];
   document.getElementById('ctx-grid').innerHTML = lbls.map((k, i) => `
   <div class="ctx-cell"><div class="ctx-k">${k}</div><div class="ctx-v">${ctxVals[i]}</div></div>
@@ -585,7 +628,7 @@ function renderSelectedMatch(animateBars = true) {
       return `
       <tr style="opacity:0.5;">
         <td>${tr.modelLabels[key]}</td>
-        <td colspan="5" style="color:var(--muted); font-family:var(--mono); font-size:11px;">${tr.naNoOdds}</td>
+        <td colspan="5" style="color:var(--muted); font-family:var(--mono); font-size:11px;">${'—'}</td>
       </tr>
     `;
     }
@@ -711,6 +754,41 @@ document.getElementById('unit-grid').addEventListener('mouseout', e => {
   if (e.target.closest('.u-sq')) sqTooltip.style.display = 'none';
 });
 
+// Feature Explorer Highlight + Tooltip
+function updateFeatureTierHighlight() {
+  const activeMap = {
+    baseline: [],
+    v1: ['tier-v1'],
+    v2: ['tier-v2'],
+    v3: ['tier-v2', 'tier-v3'],
+  };
+  const on = new Set(activeMap[activeModel] || []);
+  ['tier-v1', 'tier-v2', 'tier-v3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('tier-active', on.has(id));
+  });
+}
+
+const featPanel = document.getElementById('feature-explorer-panel');
+featPanel.addEventListener('mouseover', e => {
+  const chip = e.target.closest('.f-chip[data-feat]');
+  if (!chip) return;
+  const key = chip.getAttribute('data-feat');
+  const info = FEAT_DOCS[key];
+  if (!info) return;
+  sqTooltip.innerHTML = `
+    <div class="tt-title">${key}</div>
+    <div class="tt-formula">${t().formulaLbl}: ${info.f}</div>
+    <div class="tt-desc">${info[activeLang]}</div>
+  `;
+  sqTooltip.style.display = 'block';
+  moveSqTooltip(e);
+});
+featPanel.addEventListener('mousemove', moveSqTooltip);
+featPanel.addEventListener('mouseout', e => {
+  if (e.target.closest('.f-chip[data-feat]')) sqTooltip.style.display = 'none';
+});
+
 // Event wiring
 document.getElementById('model-tabs').addEventListener('click', e => {
   const btn = e.target.closest('.seg-btn');
@@ -718,6 +796,7 @@ document.getElementById('model-tabs').addEventListener('click', e => {
   document.querySelectorAll('#model-tabs .seg-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   activeModel = btn.getAttribute('data-model');
+  updateFeatureTierHighlight();
   renderHero(true);
   renderSelectedMatch(true);
 });

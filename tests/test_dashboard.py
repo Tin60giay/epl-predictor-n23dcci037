@@ -33,8 +33,7 @@ class DashboardTests(unittest.TestCase):
     def test_dashboard_matches_saved_results(self):
         for version, key, model in [
             ("v1", "v1", "RandomForest"), ("v2", "v2", "RandomForest"),
-            ("v3a", "v3a", "LogisticRegression"), ("v3b", "v3b", "RandomForest"),
-            ("v3b", "v3b_lr", "LogisticRegression"),
+            ("v3", "v3", "LogisticRegression"),
         ]:
             with (RESULTS / version / "test_metrics.csv").open(encoding="utf-8") as f:
                 row = next(r for r in csv.DictReader(f) if r["model"] == model)
@@ -48,7 +47,6 @@ class DashboardTests(unittest.TestCase):
         for match in upcoming["matches"]:
             self.assertIsNone(match["actual"])
             self.assertIn(match["pred"]["v2"], ("H", "D", "A"))
-            for model in ("market", "v3b", "v3b_lr"):
-                self.assertIsNone(match["pred"][model])
+            self.assertEqual(set(match["pred"]), {"baseline", "v1", "v2", "v3"})
         for stats in upcoming["summary"].values():
             self.assertIsNone(stats["accuracy"])
